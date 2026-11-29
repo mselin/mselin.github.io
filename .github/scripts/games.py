@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """The games, from games.json, on the homepage and the profile page.
 
-An entry needs a name, a summary, a source link and tags. "play" is where it runs in a browser; an entry
-without it (an app for a device, say) gets a Source link only.
+An entry needs a name, a summary, a source link, tags and a section. "play" is where it runs in a browser; an
+entry without it (an app for a device, say) gets a Source link only. "section" is the part of the homepage
+its card goes in: one of SECTIONS.
 
-  games.py             write the homepage's game cards into index.html, between the games markers
+  games.py             write the homepage's game cards into index.html, between each section's markers
   games.py --check     fail if index.html does not match games.json (CI)
   games.py --markdown  print the rows for the games table on the profile page (github.com/mselin/mselin)
 
@@ -17,15 +18,23 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-START, END = "<!-- games: written by .github/scripts/games.py from games.json -->", "<!-- /games -->"
+SECTIONS = ("music", "games")  # the homepage sections that hold game cards
+
+
+def markers(section):
+    """The two comments in index.html that a section's game cards are written between."""
+    return (f"<!-- cards for {section}: written by .github/scripts/games.py from games.json -->",
+            f"<!-- /cards for {section} -->")
 
 
 def load(path=ROOT / "games.json"):
     games = json.loads(path.read_text(encoding="utf-8"))["games"]
     for g in games:
-        missing = {"name", "summary", "source", "tags"} - g.keys()
+        missing = {"name", "summary", "source", "tags", "section"} - g.keys()
         if missing:
             raise ValueError(f"{g.get('name', '?')}: missing {', '.join(sorted(missing))}")
+        if g["section"] not in SECTIONS:
+            raise ValueError(f"{g['name']}: section must be one of {', '.join(SECTIONS)}, not {g['section']}")
         for url in filter(None, (g.get("play"), g["source"])):
             if not url.startswith("https://"):
                 raise ValueError(f"{g['name']}: links must be https: {url}")
@@ -41,13 +50,16 @@ def card(g):
 
 
 def homepage(page, games):
-    """The page with its game cards replaced by ones written from `games`."""
-    before, start, rest = page.partition(START)
-    block, end, after = rest.partition(END)
-    if not start or not end:
-        raise ValueError("index.html has no games markers")
-    cards = "\n".join(card(g) for g in games)
-    return f"{before}{START}\n{cards}\n    {END}{after}"
+    """The page with each section's game cards replaced by ones written from `games`."""
+    for section in SECTIONS:
+        first, last = markers(section)
+        before, start, rest = page.partition(first)
+        block, end, after = rest.partition(last)
+        if not start or not end:
+            raise ValueError(f"index.html has no card markers for {section}")
+        cards = "".join(card(g) + "\n" for g in games if g["section"] == section)
+        page = f"{before}{first}\n{cards}    {last}{after}"
+    return page
 
 
 def markdown_row(g):

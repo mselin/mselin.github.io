@@ -7,6 +7,14 @@ from pathlib import Path
 
 import games
 
+G = [
+    {"name": "Tune", "summary": "S", "source": "https://s/", "tags": [], "section": "music"},
+    {"name": "Game", "summary": "S", "play": "https://p/", "source": "https://t/", "tags": [], "section": "games"},
+]
+PAGE = "".join(
+    f"<section>\n    {first}\n    old\n    {last}\n</section>" for first, last in map(games.markers, games.SECTIONS)
+)
+
 
 class Games(unittest.TestCase):
     def test_the_real_file_loads_and_the_homepage_matches_it(self):
@@ -26,33 +34,47 @@ class Games(unittest.TestCase):
         self.assertNotIn("Play", c)
 
     def test_writing_the_cards_twice_changes_nothing(self):
-        page = f"<div>\n    {games.START}\n    old\n    {games.END}\n</div>"
-        g = [{"name": "N", "summary": "S", "play": "https://p/", "source": "https://s/", "tags": []}]
-        once = games.homepage(page, g)
-        self.assertEqual(once, games.homepage(once, g))
+        once = games.homepage(PAGE, G)
+        self.assertEqual(once, games.homepage(once, G))
         self.assertNotIn("old", once)
 
-    def test_a_page_without_markers_is_an_error(self):
+    def test_a_card_goes_in_its_own_section_and_no_other(self):
+        music, rest = games.homepage(PAGE, G).split("</section>")[:2]
+        self.assertIn("<h3>Tune</h3>", music)
+        self.assertNotIn("<h3>Game</h3>", music)
+        self.assertIn("<h3>Game</h3>", rest)
+        self.assertNotIn("<h3>Tune</h3>", rest)
+
+    def test_a_section_without_games_is_left_empty(self):
+        page = games.homepage(PAGE, G[:1])
+        first, last = games.markers("games")
+        self.assertIn(f"{first}\n    {last}", page)
+
+    def test_a_page_without_a_sections_markers_is_an_error(self):
         with self.assertRaises(ValueError):
             games.homepage("<div></div>", [])
+        with self.assertRaises(ValueError):
+            games.homepage(PAGE.split("</section>")[0], G)
 
     def test_links_must_be_https_and_fields_complete(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "games.json"
-            path.write_text(json.dumps({"games": [{"name": "N", "summary": "S", "play": "http://p/", "source": "https://s/", "tags": []}]}))
-            with self.assertRaises(ValueError):
-                games.load(path)
-            path.write_text(json.dumps({"games": [{"name": "N"}]}))
-            with self.assertRaises(ValueError):
-                games.load(path)
-            path.write_text(json.dumps({"games": [{"name": "N", "summary": "S", "source": "http://s/", "tags": []}]}))
-            with self.assertRaises(ValueError):
-                games.load(path)
+            ok = {"name": "N", "summary": "S", "play": "https://p/", "source": "https://s/", "tags": [], "section": "music"}
+            path.write_text(json.dumps({"games": [ok]}))
+            self.assertEqual(games.load(path), [ok])
+            for wrong in ({"play": "http://p/"}, {"source": "http://s/"}, {"section": "elsewhere"}):
+                path.write_text(json.dumps({"games": [ok | wrong]}))
+                with self.assertRaises(ValueError, msg=wrong):
+                    games.load(path)
+            for field in ("name", "summary", "source", "tags", "section"):
+                path.write_text(json.dumps({"games": [{k: v for k, v in ok.items() if k != field}]}))
+                with self.assertRaises(ValueError, msg=f"without {field}"):
+                    games.load(path)
 
     def test_play_is_optional(self):
         with tempfile.TemporaryDirectory() as d:
             path = Path(d) / "games.json"
-            path.write_text(json.dumps({"games": [{"name": "N", "summary": "S", "source": "https://s/", "tags": []}]}))
+            path.write_text(json.dumps({"games": [{"name": "N", "summary": "S", "source": "https://s/", "tags": [], "section": "games"}]}))
             self.assertEqual(games.load(path)[0]["name"], "N")
 
     def test_the_profile_row(self):
