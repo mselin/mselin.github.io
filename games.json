@@ -1,11 +1,12 @@
 {
-  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: an entry without it has nothing to play in a browser and gets a Source link only.",
+  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: an entry without it has nothing to play in a browser and gets a Source link only. \"section\" is the part of the homepage the card goes in: \"music\" or \"games\".",
   "games": [
     {
       "name": "Sleazeburg 64",
       "summary": "Top-down crime satire for the browser, done as if it ran on a C64: 320×200, 16 colours, sprites and SID-style sound. The car radio plays real .sid tunes.",
       "play": "https://mselin.github.io/gta-c64/",
       "source": "https://github.com/mselin/gta-c64",
+      "section": "music",
       "tags": ["JavaScript", "Canvas", "Web Audio", "USBSID-Player"]
     },
     {
@@ -13,6 +14,7 @@
       "summary": "Work in progress: the same city on a real Commodore 64, written in 6502 assembly. So far, smooth scrolling and a car to drive. Plays in the browser in VirtualC64 Web, or on the real machine.",
       "play": "https://mselin.github.io/Sleazeburg64/",
       "source": "https://github.com/mselin/Sleazeburg64",
+      "section": "music",
       "tags": ["6502 assembly", "64tass", "VICE"]
     },
     {
@@ -20,12 +22,14 @@
       "summary": "A Thoroughbred sculpted, rigged, groomed and animated entirely in code: walk, trot, canter and gallop it across a golden-hour prairie, steer it and change its coat. No models, textures or motion capture.",
       "play": "https://mselin.github.io/horse/",
       "source": "https://github.com/mselin/horse",
+      "section": "games",
       "tags": ["JavaScript", "three.js", "WebGL2", "Procedural"]
     },
     {
       "name": "SidPlayZero",
       "summary": "Work in progress: a SID player for the M5Stack CardputerZero, a pocket Linux computer with a 320×170 screen and a keyboard. It browses the High Voltage SID Collection and plays the tunes with the sidplayfp engine. The app is written and tested; a first release follows a trial on the device.",
       "source": "https://github.com/mselin/sidplayzero",
+      "section": "music",
       "tags": ["CardputerZero", "LVGL", "sidplayfp", "HVSC"]
     }
   ]
