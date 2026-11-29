@@ -1,7 +1,7 @@
 # Handover
 
 Working state for Claude Code sessions, kept as [`HANDOVER-PROTOCOL.md`](HANDOVER-PROTOCOL.md) says. This
-repository leads; the task also touches the profile repository, mselin/mselin.
+repository leads; the task also touched the profile repository, mselin/mselin.
 
 ## Task
 
@@ -21,24 +21,31 @@ move horse card to new section games, just after sid section.
    `games_table.py` adds a new game's row to the table of its own section. Check: its unit tests and
    `games_table.py --check` pass. **Done.**
 6. Pull requests in both repositories, merged when green (`.claude/CLAUDE.md`). Check: both merged, the live
-   homepage shows Horse under games. **In progress:** the profile one is open, this repository's is next.
+   homepage shows Horse under games. **Done once this file is on `main`:** a pull request is merged only
+   with "All checks passed" green.
 
 ## Established
 
-- The four game cards sit in the `music` section of `index.html`, between one pair of markers, written from
-  `games.json` by `.github/scripts/games.py` (`homepage()`); CI runs `games.py --check`.
-- The profile README has the same four games as rows of its Music table. Its CI (`games_table.py --check`)
-  compares each row with the published https://mselin.github.io/games.json and finds a row by its link, in
-  any table, so moving a row between tables does not depend on this repository being merged first.
+- `games.json` is the list of games for both pages. Each entry's `section` is `music` or `games`
+  (`.github/scripts/games.py`, `SECTIONS`); `load()` refuses an entry without one.
+- `index.html` has one pair of markers per section, `cards for music` and `cards for games`
+  (`games.py`, `markers()`); `homepage()` writes each section's cards between its pair. CI runs
+  `games.py --check`, so the page and the file cannot drift apart.
+- The profile README has the games as table rows: Sleazeburg 64, its C64 version and SidPlayZero under Music,
+  Horse under Games. Its CI (`games_table.py --check`) compares each row with the published
+  https://mselin.github.io/games.json and finds a row by its link, in either table, so the two repositories
+  can be merged in any order.
 - The top menu scrolls sideways on a narrow screen (`style.css`, `nav .wrap { overflow-x: auto }`), so one
-  more link cannot break it.
-- Decision: only the Horse card moves, as asked. Sleazeburg 64, its C64 version and SidPlayZero stay under
-  music, where the SID and C64 things are. Moving one later is a one-word change to its `section`.
+  more link does not break it.
+- Decision: only the Horse card moved, as asked. Sleazeburg 64, its C64 version and SidPlayZero stay under
+  music, where the SID and C64 things are. Moving one is a one-word change to its `section`, then
+  `python3 .github/scripts/games.py`, and moving its row in the profile README.
 - Decision: `section` is required for every entry, so nothing lands in a section by default.
 
 ## Changes
 
-- mselin/mselin.github.io, branch `games-section`:
+- mselin/mselin.github.io, branch `games-section`, pull request 38
+  (https://github.com/mselin/mselin.github.io/pull/38):
   - `games.json`: `section` on every entry (`music` three times, `games` for Horse), and a line about it.
   - `.github/scripts/games.py`: `SECTIONS`, `markers(section)`; `load()` requires a known `section`;
     `homepage()` writes each section's cards between its own markers. Tests in `test_games.py`.
@@ -63,7 +70,8 @@ Run on the branches, all passing:
 - Profile repository: 14 unit tests, `games_table.py --check` against the published `games.json` and against
   this branch's, `check_repo.py`.
 
-Not verified yet: CI on the pull requests, and the live pages after merging.
+Not recorded here: the look at the live pages after merging. That happens after this file is merged, and is
+reported in the session.
 
 ## Dead ends
 
@@ -71,9 +79,12 @@ None.
 
 ## Next
 
-Open the pull request for branch `games-section` here, put its number under Changes, wait for
-"All checks passed" on both pull requests and merge each with a merge commit at the tested commit. Then load
-https://mselin.github.io/ and check Horse is under games.
+Nothing is owed for this task. Candidates for a next one:
+
+- The Codeberg copy of the homepage (see the README) is updated by hand and has neither the games section
+  nor the game cards.
+- `games.py --markdown` prints every game's row in one list; it could print them per section, as the profile
+  README now has them.
 
 ## Subagent files
 
