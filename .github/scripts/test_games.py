@@ -33,6 +33,11 @@ class Games(unittest.TestCase):
         self.assertIn('<div class="tags"><a href="https://s/">Source</a><span>t</span></div>', c)
         self.assertNotIn("Play", c)
 
+    def test_a_card_with_download_links_to_it_before_the_source(self):
+        c = games.card({"name": "N", "summary": "S", "download": "https://d/", "source": "https://s/", "tags": ["t"]})
+        self.assertIn('<div class="tags"><a href="https://d/">Download</a><a href="https://s/">Source</a><span>t</span></div>', c)
+        self.assertNotIn("Play", c)
+
     def test_writing_the_cards_twice_changes_nothing(self):
         once = games.homepage(PAGE, G)
         self.assertEqual(once, games.homepage(once, G))
@@ -62,7 +67,7 @@ class Games(unittest.TestCase):
             ok = {"name": "N", "summary": "S", "play": "https://p/", "source": "https://s/", "tags": [], "section": "music"}
             path.write_text(json.dumps({"games": [ok]}))
             self.assertEqual(games.load(path), [ok])
-            for wrong in ({"play": "http://p/"}, {"source": "http://s/"}, {"section": "elsewhere"}):
+            for wrong in ({"play": "http://p/"}, {"download": "http://d/"}, {"source": "http://s/"}, {"section": "elsewhere"}):
                 path.write_text(json.dumps({"games": [ok | wrong]}))
                 with self.assertRaises(ValueError, msg=wrong):
                     games.load(path)
@@ -84,6 +89,10 @@ class Games(unittest.TestCase):
     def test_the_profile_row_without_play_links_to_the_source(self):
         row = games.markdown_row({"name": "N", "summary": "S.", "source": "https://s/", "tags": []})
         self.assertEqual(row, "| **[N](https://s/)** | S. [Source](https://s/) |")
+
+    def test_the_profile_row_with_download_links_to_it(self):
+        row = games.markdown_row({"name": "N", "summary": "S.", "download": "https://d/", "source": "https://s/", "tags": []})
+        self.assertEqual(row, "| **[N](https://d/)** | S. [Download it](https://d/) · [Source](https://s/) |")
 
 
 if __name__ == "__main__":

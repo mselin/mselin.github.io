@@ -9,7 +9,7 @@ branch. There is no build step: what is in the repository is what gets published
 |---|---|---|
 | `index.html`, `style.css`, `script.js` | The homepage: how my homelab is built, what runs in it, music, games and projects | [/](https://mselin.github.io/) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | The site icon: a terminal prompt. The `.ico` holds a hand-tuned 16 px version plus 32 and 48 px; the PNGs are for phone home screens. Pages without an icon of their own fall back to `/favicon.ico` | [/favicon.ico](https://mselin.github.io/favicon.ico) |
-| [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
+| [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
 | `.github/` | CI, Dependabot settings, the repository check script and the script that writes the game cards | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands | |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
@@ -22,6 +22,7 @@ project site under this address:
 |---|---|---|
 | Sleazeburg 64, a top-down crime satire for the browser in the style of a Commodore 64 game, with its Discord presence bridge and desktop app | [mselin/gta-c64](https://github.com/mselin/gta-c64) | [/gta-c64/](https://mselin.github.io/gta-c64/) |
 | Sleazeburg 64 for a real Commodore 64, in 6502 assembly | [mselin/Sleazeburg64](https://github.com/mselin/Sleazeburg64) | [/Sleazeburg64/](https://mselin.github.io/Sleazeburg64/) |
+| Sleazeburg128, its edition for the Commodore 128 in C128 mode, from the same source | [mselin/Sleazeburg64](https://github.com/mselin/Sleazeburg64) | [/Sleazeburg64/c128/](https://mselin.github.io/Sleazeburg64/c128/) |
 | Horse, a Thoroughbred sculpted, rigged, groomed and animated entirely in code, in the browser with three.js | [mselin/horse](https://github.com/mselin/horse) | [/horse/](https://mselin.github.io/horse/) |
 
 SidPlayZero is listed with the games, but it is an app for the M5Stack CardputerZero and not a web page, so
@@ -88,7 +89,9 @@ update them.
 ## The games
 
 [`games.json`](games.json) lists the games, and both pages that show them follow it. An entry's `play` link
-is optional: one without it has nothing to play in a browser, and gets a Source link only.
+is optional: it is where the game runs in a browser. One with nothing to play in a browser can have a
+`download` link instead, to a page to download it from (Sleazeburg128 has one); an entry with neither gets a
+Source link only.
 
 - **The homepage.** An entry's `section` says where its card goes: `music`, for the SID and Commodore 64
   things, or `games`, for the rest. The cards, between each section's `cards for` markers in `index.html`, are

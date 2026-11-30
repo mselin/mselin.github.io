@@ -1,5 +1,5 @@
 {
-  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: an entry without it has nothing to play in a browser and gets a Source link only. \"section\" is the part of the homepage the card goes in: \"music\" or \"games\".",
+  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: where it runs in a browser. \"download\" is optional too: a page to download it from, for one with nothing to play in a browser. An entry with neither gets a Source link only. \"section\" is the part of the homepage the card goes in: \"music\" or \"games\".",
   "games": [
     {
       "name": "Sleazeburg 64",
@@ -16,6 +16,14 @@
       "source": "https://github.com/mselin/Sleazeburg64",
       "section": "music",
       "tags": ["6502 assembly", "64tass", "VICE"]
+    },
+    {
+      "name": "Sleazeburg128",
+      "summary": "Work in progress: the Commodore 128 edition, in the C128's own mode, built from the same 6502 source. The early build is the classic game; the browser game's modern difficulty and a car radio with several tunes are to come. For a real C128 or VICE's x128.",
+      "download": "https://mselin.github.io/Sleazeburg64/c128/",
+      "source": "https://github.com/mselin/Sleazeburg64",
+      "section": "music",
+      "tags": ["6502 assembly", "64tass", "Commodore 128", "VICE"]
     },
     {
       "name": "Horse",
