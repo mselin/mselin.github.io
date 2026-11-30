@@ -11,7 +11,7 @@
     },
     {
       "name": "Sleazeburg 64 for the C64",
-      "summary": "Work in progress: the same city on a real Commodore 64, written in 6502 assembly. So far, smooth scrolling and a car to drive. Plays in the browser in VirtualC64 Web, or on the real machine.",
+      "summary": "Work in progress: the same city on a real Commodore 64, written in 6502 assembly. The classic game: steal cars, get about on foot, run over passers-by and run from the police. Plays in the browser in VirtualC64 Web, or on the real machine.",
       "play": "https://mselin.github.io/Sleazeburg64/",
       "source": "https://github.com/mselin/Sleazeburg64",
       "section": "music",
