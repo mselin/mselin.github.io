@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """The games, from games.json, on the homepage and the profile page.
 
-An entry needs a name, a summary, a source link, tags and a section. "play" is where it runs in a browser; an
-entry without it (an app for a device, say) gets a Source link only. "section" is the part of the homepage
-its card goes in: one of SECTIONS.
+An entry needs a name, a summary, a source link, tags and a section. "play" is where it runs in a browser, and
+"download" a page to download it from for a real machine or an emulator, when it has nothing to play in a
+browser; an entry with neither (an app for a device, say) gets a Source link only. "section" is the part of
+the homepage its card goes in: one of SECTIONS.
 
   games.py             write the homepage's game cards into index.html, between each section's markers
   games.py --check     fail if index.html does not match games.json (CI)
@@ -35,7 +36,7 @@ def load(path=ROOT / "games.json"):
             raise ValueError(f"{g.get('name', '?')}: missing {', '.join(sorted(missing))}")
         if g["section"] not in SECTIONS:
             raise ValueError(f"{g['name']}: section must be one of {', '.join(SECTIONS)}, not {g['section']}")
-        for url in filter(None, (g.get("play"), g["source"])):
+        for url in filter(None, (g.get("play"), g.get("download"), g["source"])):
             if not url.startswith("https://"):
                 raise ValueError(f"{g['name']}: links must be https: {url}")
     return games
@@ -44,6 +45,7 @@ def load(path=ROOT / "games.json"):
 def card(g):
     e = lambda s: html.escape(s, quote=True)
     tags = f'<a href="{e(g["play"])}">Play</a>' if g.get("play") else ""
+    tags += f'<a href="{e(g["download"])}">Download</a>' if g.get("download") else ""
     tags += f'<a href="{e(g["source"])}">Source</a>'
     tags += "".join(f"<span>{e(t)}</span>" for t in g["tags"])
     return f'    <div class="card"><h3>{e(g["name"])}</h3><p>{e(g["summary"])}</p><div class="tags">{tags}</div></div>'
@@ -63,11 +65,13 @@ def homepage(page, games):
 
 
 def markdown_row(g):
-    """One row of the profile page's table. Its first cell links to where the game is played, or to the
-    source when there is nothing to play."""
-    if not g.get("play"):
-        return f'| **[{g["name"]}]({g["source"]})** | {g["summary"]} [Source]({g["source"]}) |'
-    return f'| **[{g["name"]}]({g["play"]})** | {g["summary"]} [Play it]({g["play"]}) · [Source]({g["source"]}) |'
+    """One row of the profile page's table. Its first cell links to where the game is played, or else to
+    where it is downloaded, or else to the source."""
+    links = [f"[Play it]({g['play']})"] if g.get("play") else []
+    links += [f"[Download it]({g['download']})"] if g.get("download") else []
+    links += [f"[Source]({g['source']})"]
+    first = g.get("play") or g.get("download") or g["source"]
+    return f'| **[{g["name"]}]({first})** | {g["summary"]} {" · ".join(links)} |'
 
 
 def main(argv):
