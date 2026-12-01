@@ -19,8 +19,8 @@
     },
     {
       "name": "Sleazeburg128",
-      "summary": "Work in progress: the Commodore 128 edition, in the C128's own mode, built from the same 6502 source. The early build is the classic game; the browser game's modern difficulty and a car radio with several tunes are to come. For a real C128 or VICE's x128.",
-      "download": "https://mselin.github.io/Sleazeburg64/c128/",
+      "summary": "Work in progress: the Commodore 128 edition, in the C128's own mode, built from the same 6502 source. The early build is the classic game with a car radio of several tunes; the browser game's modern difficulty is to come. Plays in the browser in EmulatorJS, or on a real C128.",
+      "play": "https://mselin.github.io/Sleazeburg64/c128/",
       "source": "https://github.com/mselin/Sleazeburg64",
       "section": "music",
       "tags": ["6502 assembly", "64tass", "Commodore 128", "VICE"]
