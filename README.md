@@ -57,6 +57,10 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 | Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed. Then the game cards: [`games.py`](.github/scripts/games.py)'s tests, and the homepage's cards match [`games.json`](games.json) |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
+If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
+[`.github/workflows/ci-rerun.yml`](.github/workflows/ci-rerun.yml) re-runs its failed jobs, at most twice, while
+that run is still the newest for its branch.
+
 To run the site checks yourself:
 
 ```bash
