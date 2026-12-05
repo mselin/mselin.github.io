@@ -24,6 +24,7 @@ project site under this address:
 | Sleazeburg 64 for a real Commodore 64, in 6502 assembly | [mselin/Sleazeburg64](https://github.com/mselin/Sleazeburg64) | [/Sleazeburg64/](https://mselin.github.io/Sleazeburg64/) |
 | Sleazeburg128, its edition for the Commodore 128 in C128 mode, from the same source | [mselin/Sleazeburg64](https://github.com/mselin/Sleazeburg64) | [/Sleazeburg64/c128/](https://mselin.github.io/Sleazeburg64/c128/) |
 | Horse, a Thoroughbred sculpted, rigged, groomed and animated entirely in code, in the browser with three.js | [mselin/horse](https://github.com/mselin/horse) | [/horse/](https://mselin.github.io/horse/) |
+| Boomer: the Slop Ages, a small first-person shooter for the Amiga 500, in C and 68000 assembly, with the boot disk and an emulator to play it in on its page | [mselin/boomer-the-slop-ages](https://github.com/mselin/boomer-the-slop-ages) | [/boomer-the-slop-ages/](https://mselin.github.io/boomer-the-slop-ages/) |
 
 SidPlayZero is listed with the games, but it is an app for the M5Stack CardputerZero and not a web page, so
 nothing of it is published here. Its repository is [mselin/sidplayzero](https://github.com/mselin/sidplayzero).
