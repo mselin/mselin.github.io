@@ -17,11 +17,11 @@
 │      8 │ Darktide Mod Framework                                      │ 26.10.22   │ 2026-11-01   │
 │     19 │ Darktide Mod Loader                                         │ 26.06.24   │ 2026-11-01   │
 │   1023 │ Dodge Feedback                                              │ 1.0.1      │ 2026-11-13   │
-│    809 │ Enemies Improved (Healthbars - Debuffs - Outlines and more) │ 3.1.10     │ 2026-12-07   │
+│    809 │ Enemies Improved (Healthbars - Debuffs - Outlines and more) │ 3.2.0      │ 2026-12-08   │
 │    210 │ Enhanced Descriptions                                       │ 6.5.0b     │ 2026-11-13   │
-│    336 │ Guarantee Ability Activation                                │ 1.4.4      │ 2026-11-13   │
-│    351 │ Guarantee Special Action                                    │ 1.2.0      │ 2026-11-13   │
-│    331 │ Guarantee Weapon Swap                                       │ 1.4.6      │ 2026-11-13   │
+│    336 │ Guarantee Ability Activation                                │ 1.5.0      │ 2026-12-08   │
+│    351 │ Guarantee Special Action                                    │ 1.2.1      │ 2026-12-08   │
+│    331 │ Guarantee Weapon Swap                                       │ 1.4.7      │ 2026-12-08   │
 │     16 │ Healthbars                                                  │ see-files  │ 2026-12-07   │
 │    344 │ How Did I Get That (Unlock Requirements Improved)           │ 2.7.0      │ 2026-12-08   │
 │    849 │ Improved Character Menu                                     │ 1.0.6      │ 2026-12-08   │
