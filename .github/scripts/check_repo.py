@@ -10,6 +10,8 @@ Checks every file tracked by git:
     host names, domains and the like that must stay off public pages. Set it as a
     repository secret. Matches are reported by file and line only, never by term,
     because Actions logs on a public repository are public.
+  * The same two for what is inside a zip archive, such as a mod profile: the names
+    of its files, and the text of each.
 
 Uses only the Python standard library. Exits non-zero if anything fails.
 """
@@ -20,6 +22,7 @@ import re
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+import zipfile
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
@@ -42,14 +45,38 @@ def fail(path, line, message):
     errors.append(f"{path}:{line}: {message}" if line else f"{path}: {message}")
 
 
-def read_text(rel):
-    data = (ROOT / rel).read_bytes()
+def as_text(data):
     if b"\0" in data[:8192]:
         return None
     try:
         return data.decode("utf-8")
     except UnicodeDecodeError:
         return None
+
+
+def read_text(rel):
+    return as_text((ROOT / rel).read_bytes())
+
+
+def archived(rel):
+    """What is inside a zip archive, as (where, text): the names of its files, one to a line, then each file
+    of text in it."""
+    if not zipfile.is_zipfile(ROOT / rel):
+        return
+    with zipfile.ZipFile(ROOT / rel) as archive:
+        yield f"{rel}, the names of its files", "\n".join(archive.namelist())
+        for name in archive.namelist():
+            text = as_text(archive.read(name))
+            if text is not None:
+                yield f"{rel}, {name}", text
+
+
+def check_private(where, text, term_patterns):
+    for n, line_text in enumerate(text.splitlines(), 1):
+        if PRIVATE_IP.search(line_text):
+            fail(where, n, "private network address")
+        if any(p.search(line_text) for p in term_patterns):
+            fail(where, n, "matches an entry in PRIVATE_TERMS")
 
 
 def is_dir(rel):
@@ -130,6 +157,8 @@ def main():
                 fail(rel, None, f"SVG is not well-formed XML: {err}")
 
         if text is None:
+            for where, inner in archived(rel):
+                check_private(where, inner, term_patterns)
             continue
 
         if suffix in (".html", ".htm"):
@@ -146,11 +175,7 @@ def main():
 
         if rel.endswith("package-lock.json"):
             continue
-        for n, line_text in enumerate(text.splitlines(), 1):
-            if PRIVATE_IP.search(line_text):
-                fail(rel, n, "private network address")
-            if any(p.search(line_text) for p in term_patterns):
-                fail(rel, n, "matches an entry in PRIVATE_TERMS")
+        check_private(rel, text, term_patterns)
 
     if errors:
         print(f"{len(errors)} problem(s) found:")
