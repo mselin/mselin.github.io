@@ -10,8 +10,8 @@ branch. There is no build step: what is in the repository is what gets published
 | `index.html`, `style.css`, `script.js` | The homepage: how my homelab is built, what runs in it, music, games and projects | [/](https://mselin.github.io/) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | The site icon: a terminal prompt. The `.ico` holds a hand-tuned 16 px version plus 32 and 48 px; the PNGs are for phone home screens. Pages without an icon of their own fall back to `/favicon.ico` | [/favicon.ico](https://mselin.github.io/favicon.ico) |
 | [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
-| `darktide/` | A page of its own: the Warhammer 40,000: Darktide mods I use, each with a link to its page on Nexus Mods, and which of them are enabled. The list carries the date it was taken. The homepage does not link to this page | `/darktide/` |
-| `.github/` | CI, Dependabot settings, the repository check script and the script that writes the game cards | |
+| `darktide/` | A page of its own: the Warhammer 40,000: Darktide mods I use, each with its mod ID and a link to its page on Nexus Mods, and which of them are enabled. The list carries the date it was taken, and the two files it is made from can be downloaded from the page. See [The Darktide mods](#the-darktide-mods). The homepage does not link to this page | `/darktide/` |
+| `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the Darktide mod list | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands | |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
 | `.htmlvalidate.json` | Settings for the HTML validator | |
@@ -56,7 +56,7 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 | Job | What it checks |
 |---|---|
 | Site checks | Every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
-| Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed. Then the game cards: [`games.py`](.github/scripts/games.py)'s tests, and the homepage's cards match [`games.json`](games.json) |
+| Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), and the Darktide mod list matches [its files](#the-darktide-mods) |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
@@ -112,6 +112,30 @@ Source link only.
 - **The profile page,** [github.com/mselin](https://github.com/mselin). Its README has the same games as table
   rows, under Music and Games as here; `python3 .github/scripts/games.py --markdown` prints them. The profile
   repository's CI checks its rows against the published [`games.json`](https://mselin.github.io/games.json).
+
+## The Darktide mods
+
+The mod list on the Darktide page is written by [`.github/scripts/darktide.py`](.github/scripts/darktide.py)
+from three files in `darktide/`:
+
+| File | What it is |
+|---|---|
+| [`nexmod_list.txt`](darktide/nexmod_list.txt) | What `nexmod list darktide` printed, as it came: each mod's ID on Nexus Mods, its name, the version and the date it was last updated. [nexmod](https://pypi.org/project/nexmod/) is the mod manager |
+| [`mod_load_order.txt`](darktide/mod_load_order.txt) | The game's mod load order, from its `mods` folder. A mod is enabled when its folder has a line there that is not commented out with `--` |
+| [`mods.json`](darktide/mods.json) | What neither file says. `folders`: which mod a folder is, for a folder whose name is not the mod's name (`uptime` is Uptime 2). `untracked`: the name of a mod that is loaded but is not in nexmod's list. `always_enabled`: the mods that are enabled without a line in the load order |
+
+The page offers the first two for download. To bring the list up to date, replace those two with new ones
+and run the script with the time they were taken, in the format `date -R` prints:
+
+```bash
+python3 .github/scripts/darktide.py --date "Tue, 08 Dec 2026 15:22:15 +0200"
+```
+
+It writes the counts, the date and the table into `darktide/index.html`, between the comments that name the
+script; the rest of the page is written by hand. A folder is matched to a mod by name, so `true_level` is True
+Level and `mod_shrine` is ModShrine - Settings Backup and Restore. When the load order loads a folder that no
+mod's name matches, the script stops and names it, and the folder needs a line in `mods.json`. CI fails if the
+page and the files differ.
 
 ## Codeberg copy
 
