@@ -10,6 +10,7 @@ branch. There is no build step: what is in the repository is what gets published
 | `index.html`, `style.css`, `script.js` | The homepage: how my homelab is built, what runs in it, music, games and projects | [/](https://mselin.github.io/) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | The site icon: a terminal prompt. The `.ico` holds a hand-tuned 16 px version plus 32 and 48 px; the PNGs are for phone home screens. Pages without an icon of their own fall back to `/favicon.ico` | [/favicon.ico](https://mselin.github.io/favicon.ico) |
 | [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
+| `darktide/` | A page of its own: the Warhammer 40,000: Darktide mods I use, each with a link to its page on Nexus Mods, and which of them are enabled. The list carries the date it was taken. The homepage does not link to this page | `/darktide/` |
 | `.github/` | CI, Dependabot settings, the repository check script and the script that writes the game cards | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands | |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
