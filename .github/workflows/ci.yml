@@ -42,10 +42,12 @@ jobs:
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: python3 .github/scripts/check_repo.py
+      - name: Tests of the scripts
+        run: python3 -m unittest discover -s .github/scripts -v
       - name: The game cards match games.json
-        run: |
-          python3 -m unittest discover -s .github/scripts -v
-          python3 .github/scripts/games.py --check
+        run: python3 .github/scripts/games.py --check
+      - name: The Darktide mods page matches its files
+        run: python3 .github/scripts/darktide.py --check
 
 
   # The one check that branch protection requires, so jobs can be added or renamed

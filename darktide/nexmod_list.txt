@@ -1,0 +1,51 @@
+                                      Tracked mods — darktide
+┏━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━━━━━━━━┓
+┃ Mod ID ┃ Name                                                        ┃ Version    ┃ Last updated ┃
+┡━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━━━━━━━━┩
+│    864 │ Alf's DMF (Mod Settings) Extensions and Profiles            │ 3.0.3      │ 2026-12-07   │
+│    307 │ Archivum Messelina - Penance Filtering and Searching        │ v3.1       │ 2026-11-01   │
+│    530 │ Audible Successful Dodge                                    │ v1.0       │ 2026-11-01   │
+│    736 │ Auto Mark                                                   │ 2.6.0      │ 2026-12-08   │
+│    964 │ Auto Medicae Servo Skull                                    │ 1.0.8      │ 2026-12-07   │
+│     96 │ BornReady                                                   │ 1.8        │ 2026-12-08   │
+│    654 │ BrokerStimTimer (aka Hive Scum Stim Timer)                  │ 2.11.1     │ 2026-12-07   │
+│    347 │ Character Cosmetics View Improved                           │ 4.7.12     │ 2026-12-07   │
+│    348 │ Commodore's Vestures Improved                               │ 1.6.16     │ 2026-12-07   │
+│    705 │ Custom UI Colors                                            │ 0.3a       │ 2026-11-13   │
+│    440 │ Danger Zone                                                 │ 1.1.1      │ 2026-11-13   │
+│    709 │ Darktide Mod Autopatcher                                    │ 1.0.1      │ 2026-11-01   │
+│      8 │ Darktide Mod Framework                                      │ 26.10.22   │ 2026-11-01   │
+│     19 │ Darktide Mod Loader                                         │ 26.06.24   │ 2026-11-01   │
+│   1023 │ Dodge Feedback                                              │ 1.0.1      │ 2026-11-13   │
+│    809 │ Enemies Improved (Healthbars - Debuffs - Outlines and more) │ 3.1.10     │ 2026-12-07   │
+│    210 │ Enhanced Descriptions                                       │ 6.5.0b     │ 2026-11-13   │
+│    336 │ Guarantee Ability Activation                                │ 1.4.4      │ 2026-11-13   │
+│    351 │ Guarantee Special Action                                    │ 1.2.0      │ 2026-11-13   │
+│    331 │ Guarantee Weapon Swap                                       │ 1.4.6      │ 2026-11-13   │
+│     16 │ Healthbars                                                  │ see-files  │ 2026-12-07   │
+│    344 │ How Did I Get That (Unlock Requirements Improved)           │ 2.7.0      │ 2026-12-08   │
+│    849 │ Improved Character Menu                                     │ 1.0.6      │ 2026-12-08   │
+│   1527 │ Information Overload                                        │ 1.1.3      │ 2026-12-07   │
+│    447 │ Markers Improved All-in-One                                 │ 2.18.0     │ 2026-12-08   │
+│   1213 │ ModShrine - Settings Backup and Restore                     │ 0.5.6      │ 2026-11-01   │
+│    382 │ Mourningstar Dialogue Improved                              │ 1.4.1      │ 2026-12-07   │
+│    337 │ MultiBind                                                   │ V1.0       │ 2026-11-13   │
+│     14 │ Numeric UI                                                  │ 26.02.08-1 │ 2026-12-08   │
+│    355 │ Penance View Improved                                       │ 2.7.0      │ 2026-12-08   │
+│     13 │ Ping Monitor                                                │ 26.02.08-1 │ 2026-12-08   │
+│    734 │ Player Outlines (Fix)                                       │ 0.0.3      │ 2026-11-13   │
+│     89 │ Psych Ward                                                  │ 1.7.0      │ 2026-11-13   │
+│   1214 │ RespawnRewind                                               │ 2          │ 2026-11-01   │
+│     22 │ Scoreboard                                                  │ 2.5        │ 2026-11-13   │
+│   1529 │ Scoreboard byRaiko                                          │ 1.4.3      │ 2026-11-13   │
+│   1221 │ Server ping                                                 │ 1          │ 2026-11-01   │
+│    963 │ Servo-Skull Alerts                                          │ 1.0.0      │ 2026-11-01   │
+│    510 │ Skitarius                                                   │ 2.2.7      │ 2026-11-01   │
+│    683 │ TalentUI                                                    │ 1.2.1      │ 2026-12-08   │
+│    156 │ True Level                                                  │ 1.13.0     │ 2026-12-08   │
+│    898 │ Uptime 2 - Buff Data and Scoreboard                         │ 2.20       │ 2026-12-08   │
+│    544 │ Valkyrie                                                    │ 0.11       │ 2026-11-13   │
+│    346 │ Weapon Cosmetics View Improved                              │ 2.8.0      │ 2026-12-08   │
+│    999 │ WeaponStats                                                 │ 0.2.10     │ 2026-11-13   │
+│    163 │ What The Localization                                       │ 1.2.4      │ 2026-11-12   │
+└────────┴─────────────────────────────────────────────────────────────┴────────────┴──────────────┘

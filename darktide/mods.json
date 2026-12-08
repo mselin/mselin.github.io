@@ -1,0 +1,15 @@
+{
+  "about": "What nexmod_list.txt and mod_load_order.txt do not say. .github/scripts/darktide.py reads the three files and writes the mod list on this folder's page. \"folders\": the Nexus Mods ID of the mod in a folder, for a folder whose name is not the mod's name. \"untracked\": the name of a mod, by its ID, that the load order loads and nexmod's list does not have. \"always_enabled\": the IDs of mods that are enabled without a line in the load order.",
+  "folders": {
+    "dmf": 8,
+    "Alfs_DMF_Extensions": 864,
+    "markers_aio": 447,
+    "penances_improved": 355,
+    "pointer": 767,
+    "uptime": 898
+  },
+  "untracked": {
+    "767": "Immersive Tagging"
+  },
+  "always_enabled": [19, 709]
+}
