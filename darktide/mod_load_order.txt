@@ -29,6 +29,7 @@ commodores_vestures_improved
 Skitarius
 guarantee_ability_activation
 guarantee_weapon_swap
+guarantee_special_action
 AutoMedicaeServoSkull
 ServoSkullAlerts
 pointer
