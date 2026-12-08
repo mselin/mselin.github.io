@@ -133,7 +133,7 @@ def parts(rows, when):
             f'    <span><i class="dot wip" aria-hidden="true"></i>{len(rows) - on} not enabled</span>\n'
             f'    <span>as of <time datetime="{when.isoformat()}">{text}</time></span>\n'
             "    "),
-        "count": f'  <p class="sub">{len(rows)} mods, {on} of them enabled</p>\n  ',
+        "count": f'  <p class="sub">{len(rows)} mods, {on} enabled</p>\n  ',
         "table": (
             '  <table class="mods" role="table">\n'
             f'    <caption class="sr-only">Darktide mods as of {text}</caption>\n'
