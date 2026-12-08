@@ -48,6 +48,8 @@ jobs:
         run: python3 .github/scripts/games.py --check
       - name: The Darktide mods page matches its files
         run: python3 .github/scripts/darktide.py --check
+      - name: The Valheim mods page matches its profile
+        run: python3 .github/scripts/valheim.py --check
 
 
   # The one check that branch protection requires, so jobs can be added or renamed

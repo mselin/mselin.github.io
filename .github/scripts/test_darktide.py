@@ -105,7 +105,7 @@ class Darktide(unittest.TestCase):
         self.assertIn("4 mods, 2 enabled", page)
         self.assertIn('<time datetime="2026-12-08T15:22:15+02:00">Tue, 08 Dec 2026 15:22:15 +0200</time>', page)
         self.assertEqual(page.count('<tr role="row"><td role="cell" class="id">'), 4)
-        self.assertIn('<th scope="col" role="columnheader">Mod ID</th>', page)
+        self.assertIn('<th scope="col" role="columnheader" class="id">Mod ID</th>', page)
 
     def test_writing_the_page_twice_changes_nothing_and_it_keeps_its_time(self):
         rows = darktide.mods(LISTING, ORDER, {})

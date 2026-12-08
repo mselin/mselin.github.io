@@ -11,7 +11,9 @@ branch. There is no build step: what is in the repository is what gets published
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | The site icon: a terminal prompt. The `.ico` holds a hand-tuned 16 px version plus 32 and 48 px; the PNGs are for phone home screens. Pages without an icon of their own fall back to `/favicon.ico` | [/favicon.ico](https://mselin.github.io/favicon.ico) |
 | [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
 | `darktide/` | A page of its own: the Warhammer 40,000: Darktide mods I use, each with its mod ID and a link to its page on Nexus Mods, and which of them are enabled. The list carries the date it was taken, and the two files it is made from can be downloaded from the page. See [The Darktide mods](#the-darktide-mods). The homepage does not link to this page | `/darktide/` |
-| `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the Darktide mod list | |
+| `valheim/` | A page of its own: the Valheim mods I use, each with its author, version and a link to its page on Thunderstore or Hexium, and which of them are enabled. The list carries the date it was taken, and the profile it is made from, exported from the mod manager [Gale](https://github.com/Kesomannen/gale), can be downloaded from the page. See [The Valheim mods](#the-valheim-mods). The homepage does not link to this page | `/valheim/` |
+| `mods.css` | The look of the mod lists on those two pages, on top of the homepage's `style.css` | |
+| `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the two mod lists | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands | |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
 | `.htmlvalidate.json` | Settings for the HTML validator | |
@@ -56,7 +58,7 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 | Job | What it checks |
 |---|---|
 | Site checks | Every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
-| Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), and the Darktide mod list matches [its files](#the-darktide-mods) |
+| Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
@@ -136,6 +138,33 @@ script; the rest of the page is written by hand. A folder is matched to a mod by
 Level and `mod_shrine` is ModShrine - Settings Backup and Restore. When the load order loads a folder that no
 mod's name matches, the script stops and names it, and the folder needs a line in `mods.json`. CI fails if the
 page and the files differ.
+
+## The Valheim mods
+
+The mod list on the Valheim page is written by [`.github/scripts/valheim.py`](.github/scripts/valheim.py)
+from [`valheim/Default.r2z`](valheim/Default.r2z), a profile exported from the mod manager
+[Gale](https://github.com/Kesomannen/gale). The profile is a zip archive: its `export.r2x` lists the mods, each
+with its version, where Gale got it from and whether it is enabled, and the rest of it is the mods' settings.
+The page offers the profile for download, and everything in it is public with it.
+
+To bring the list up to date, replace the profile with a new export and run the script with the time it was
+exported, in the format `date -R` prints:
+
+```bash
+python3 .github/scripts/valheim.py --date "Tue, 08 Dec 2026 16:53:10 +0200"
+```
+
+It writes the counts, the date and the table into `valheim/index.html`, as the Darktide script does for its
+page. A mod's name links to its page where Gale got the mod from, Thunderstore or Hexium; for a mod from
+anywhere else the script stops and asks where the pages of that source are. CI fails if the page and the
+profile differ.
+
+An export can hold files named after the Valheim character that was played with the profile, such as
+`QuickStackStore_player_<number>.dat`. The published profile has none; to take them out of a new export:
+
+```bash
+zip -d valheim/Default.r2z 'BepInEx/config/*_player_*.dat'
+```
 
 ## Codeberg copy
 

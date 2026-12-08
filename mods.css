@@ -1,12 +1,11 @@
-/* The Darktide mods page. The rest of its look comes from the homepage's ../style.css. */
+/* The mod pages, darktide/ and valheim/. The rest of their look comes from the homepage's style.css. */
 table.mods { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 .mods th, .mods td { padding: 10px 12px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--line); }
 .mods thead th { font: 400 0.8125rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dim); border-bottom-color: var(--edge); }
 .mods tbody th { font-weight: 400; }
-.mods .id { font: 0.8125rem var(--mono); white-space: nowrap; text-align: right; }
-.mods thead th:first-child { text-align: right; white-space: nowrap; }
+.mods .id { font: 0.8125rem var(--mono); white-space: nowrap; text-align: right; }  /* a mod's ID, and the heading over the IDs */
 .mods tbody tr:hover { background: rgba(92,200,255,.05); }
-.mods .ver, .mods .upd { font: 0.8125rem var(--mono); color: var(--dim); white-space: nowrap; }
+.mods .ver, .mods .upd, .mods .src { font: 0.8125rem var(--mono); color: var(--dim); white-space: nowrap; }
 .mods .state { white-space: nowrap; }
 .mods a, .note a { text-decoration: underline; text-decoration-color: rgba(92,200,255,.45); text-underline-offset: 3px; }
 .mods a:hover, .mods a:focus-visible, .note a:hover, .note a:focus-visible { text-decoration-color: var(--cyan); }
@@ -14,9 +13,9 @@ table.mods { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 .badge { display: inline-block; font: 0.8125rem/1.5 var(--mono); color: var(--dim); border: 1px dashed var(--edge); border-radius: 99px; padding: 1px 10px; }
 .badge.on { color: var(--green); border: 1px solid rgba(61,220,151,.55); background: rgba(61,220,151,.08); }
 
-/* Narrow screens: each mod becomes a small block, its name and state on top, and its ID, version and date
-   below them, on as many lines as they need. The words before the three are for the eye only: a screen reader
-   has the column headings. */
+/* Narrow screens: each mod becomes a small block, its name and state on top, and the rest of its row below
+   them, on as many lines as it needs. The words before those are for the eye only: a screen reader has the
+   column headings. */
 @media (max-width: 640px) {
   .mods thead { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .mods tbody tr { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
@@ -24,10 +23,12 @@ table.mods { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
   .mods tbody th { order: 1; flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
   .mods .state { order: 2; flex: none; }
   .mods tbody tr::after { content: ""; order: 3; flex-basis: 100%; height: 0; }
-  .mods .id, .mods .ver, .mods .upd { order: 4; }
+  .mods .id, .mods .by, .mods .ver, .mods .upd, .mods .src { order: 4; }
   .mods .id { text-align: left; }
-  .mods .id::before, .mods .ver::before, .mods .upd::before { color: var(--dim); }
-  .mods .id::before { content: "ID "; content: "ID " / ""; }
+  .mods .id::before, .mods .by::before, .mods .ver::before, .mods .upd::before, .mods .src::before { color: var(--dim); }
+  .mods td.id::before { content: "ID "; content: "ID " / ""; }
   .mods .ver::before { content: "version "; content: "version " / ""; }
   .mods .upd::before { content: "updated "; content: "updated " / ""; }
+  .mods .by::before { content: "by "; content: "by " / ""; }
+  .mods .src::before { content: "from "; content: "from " / ""; }
 }
