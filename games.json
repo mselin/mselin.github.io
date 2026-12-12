@@ -6,7 +6,7 @@
       "summary": "Top-down crime satire for the browser, done as if it ran on a C64: 320×200, 16 colours, sprites and SID-style sound. The car radio plays real .sid tunes.",
       "play": "https://mselin.github.io/gta-c64/",
       "source": "https://github.com/mselin/gta-c64",
-      "section": "music",
+      "section": "games",
       "tags": ["JavaScript", "Canvas", "Web Audio", "USBSID-Player"]
     },
     {
@@ -14,7 +14,7 @@
       "summary": "Work in progress: the same city on a real Commodore 64, written in 6502 assembly. The classic game: steal cars, get about on foot, run over passers-by and run from the police. Plays in the browser in VirtualC64 Web, or on the real machine.",
       "play": "https://mselin.github.io/Sleazeburg64/",
       "source": "https://github.com/mselin/Sleazeburg64",
-      "section": "music",
+      "section": "games",
       "tags": ["6502 assembly", "64tass", "VICE"]
     },
     {
@@ -22,7 +22,7 @@
       "summary": "Work in progress: the Commodore 128 edition, in the C128's own mode, built from the same 6502 source. The early build is the classic game with a car radio of several tunes; the browser game's modern difficulty is to come. Plays in the browser in EmulatorJS, or on a real C128.",
       "play": "https://mselin.github.io/Sleazeburg64/c128/",
       "source": "https://github.com/mselin/Sleazeburg64",
-      "section": "music",
+      "section": "games",
       "tags": ["6502 assembly", "64tass", "Commodore 128", "VICE"]
     },
     {
