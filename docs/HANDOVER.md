@@ -26,9 +26,11 @@ move horse card to new section games, just after sid section.
 
 ## Established
 
-- `games.json` is the list of games for both pages. Each entry's `section` is `music` or `games`
+- `games.json` is the list of games for both pages. Each entry's `section` is `music`, `games` or, since a
+  later task, `utilities`
   (`.github/scripts/games.py`, `SECTIONS`); `load()` refuses an entry without one.
-- `index.html` has one pair of markers per section, `cards for music` and `cards for games`
+- `index.html` has one pair of markers per section, `cards for music`, `cards for games` and
+  `cards for utilities`
   (`games.py`, `markers()`); `homepage()` writes each section's cards between its pair. CI runs
   `games.py --check`, so the page and the file cannot drift apart.
 - The profile README has the games as table rows: Sleazeburg 64, its C64 version and SidPlayZero under Music,

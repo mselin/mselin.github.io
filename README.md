@@ -7,9 +7,9 @@ branch. There is no build step: what is in the repository is what gets published
 
 | Path | What it is | Published at |
 |---|---|---|
-| `index.html`, `style.css`, `script.js` | The homepage: how my homelab is built, what runs in it, music, games and projects | [/](https://mselin.github.io/) |
+| `index.html`, `style.css`, `script.js` | The homepage: how my homelab is built, what runs in it, music, games, utilities and projects | [/](https://mselin.github.io/) |
 | `favicon.svg`, `favicon.ico`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest` | The site icon: a terminal prompt. The `.ico` holds a hand-tuned 16 px version plus 32 and 48 px; the PNGs are for phone home screens. Pages without an icon of their own fall back to `/favicon.ico` | [/favicon.ico](https://mselin.github.io/favicon.ico) |
-| [`games.json`](games.json) | The games shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
+| [`games.json`](games.json) | The games and apps shown on the homepage and on the [profile page](https://github.com/mselin): name, a line about each, and where to play or download it and read the source. See [The games](#the-games) | [/games.json](https://mselin.github.io/games.json) |
 | `darktide/` | A page of its own: the Warhammer 40,000: Darktide mods I use, each with its mod ID and a link to its page on Nexus Mods, and which of them are enabled. The list carries the date it was taken, and the two files it is made from can be downloaded from the page. See [The Darktide mods](#the-darktide-mods). The homepage does not link to this page | `/darktide/` |
 | `valheim/` | A page of its own: the Valheim mods I use, each with its author, version and a link to its page on Thunderstore or Hexium, and which of them are enabled. The list carries the date it was taken, and the profile it is made from, exported from the mod manager [Gale](https://github.com/Kesomannen/gale), can be downloaded from the page. See [The Valheim mods](#the-valheim-mods). The homepage does not link to this page | `/valheim/` |
 | `mods.css` | The look of the mod lists on those two pages, on top of the homepage's `style.css` | |
@@ -29,8 +29,10 @@ project site under this address:
 | Horse, a Thoroughbred sculpted, rigged, groomed and animated entirely in code, in the browser with three.js | [mselin/horse](https://github.com/mselin/horse) | [/horse/](https://mselin.github.io/horse/) |
 | Boomer: the Slop Ages, a small first-person shooter for the Amiga 500, in C and 68000 assembly, with the boot disk and an emulator to play it in on its page | [mselin/boomer-the-slop-ages](https://github.com/mselin/boomer-the-slop-ages) | [/boomer-the-slop-ages/](https://mselin.github.io/boomer-the-slop-ages/) |
 
-SidPlayZero is listed with the games, but it is an app for the M5Stack CardputerZero and not a web page, so
-nothing of it is published here. Its repository is [mselin/sidplayzero](https://github.com/mselin/sidplayzero).
+SidPlayZero and Zero Battery Optimization are listed with the games, but they are apps for the M5Stack
+CardputerZero and not web pages, so nothing of them is published here. Their repositories are
+[mselin/sidplayzero](https://github.com/mselin/sidplayzero) and
+[mselin/ZeroBatteryOptimization](https://github.com/mselin/ZeroBatteryOptimization).
 
 The browser game lived in this repository's `gta-c64/` folder until 20 November 2026, and moved, with its
 history, to its own repository at the same address. Version 0.1.0 of its presence bridge was released from
@@ -102,9 +104,9 @@ is optional: it is where the game runs in a browser. One with nothing to play in
 Source link only.
 
 - **The homepage.** An entry's `section` says where its card goes: `music`, for the SID and Commodore 64
-  things, or `games`, for the rest. The cards, between each section's `cards for` markers in `index.html`, are
-  written from the file by [`.github/scripts/games.py`](.github/scripts/games.py). After changing
-  `games.json`, run it and commit both:
+  things, `games`, or `utilities`, for small tools. The cards, between each section's `cards for` markers in
+  `index.html`, are written from the file by [`.github/scripts/games.py`](.github/scripts/games.py). After
+  changing `games.json`, run it and commit both:
 
   ```bash
   python3 .github/scripts/games.py
@@ -112,7 +114,7 @@ Source link only.
 
   CI fails if the cards and the file differ.
 - **The profile page,** [github.com/mselin](https://github.com/mselin). Its README has the same games as table
-  rows, under Music and Games as here; `python3 .github/scripts/games.py --markdown` prints them. The profile
+  rows, under Music, Games and Utilities as here; `python3 .github/scripts/games.py --markdown` prints them. The profile
   repository's CI checks its rows against the published [`games.json`](https://mselin.github.io/games.json).
 
 ## The Darktide mods

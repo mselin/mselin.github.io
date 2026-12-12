@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-SECTIONS = ("music", "games")  # the homepage sections that hold game cards
+SECTIONS = ("music", "games", "utilities")  # the homepage sections that hold cards written from games.json
 
 
 def markers(section):
