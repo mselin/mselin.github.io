@@ -103,8 +103,8 @@ is optional: it is where the game runs in a browser. One with nothing to play in
 `download` link instead, to a page to download it from (Sleazeburg128 has one); an entry with neither gets a
 Source link only.
 
-- **The homepage.** An entry's `section` says where its card goes: `music`, for the SID and Commodore 64
-  things, `games`, or `utilities`, for small tools. The cards, between each section's `cards for` markers in
+- **The homepage.** An entry's `section` says where its card goes: `music`, for the SID things, `games`, or
+  `utilities`, for small tools. The cards, between each section's `cards for` markers in
   `index.html`, are written from the file by [`.github/scripts/games.py`](.github/scripts/games.py). After
   changing `games.json`, run it and commit both:
 

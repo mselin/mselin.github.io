@@ -33,14 +33,13 @@ move horse card to new section games, just after sid section.
   `cards for utilities`
   (`games.py`, `markers()`); `homepage()` writes each section's cards between its pair. CI runs
   `games.py --check`, so the page and the file cannot drift apart.
-- The profile README has the games as table rows: Sleazeburg 64, its C64 version and SidPlayZero under Music,
-  Horse under Games. Its CI (`games_table.py --check`) compares each row with the published
+- The profile README has the games as table rows, under Music, Games and Utilities as on the homepage. Its CI (`games_table.py --check`) compares each row with the published
   https://mselin.github.io/games.json and finds a row by its link, in either table, so the two repositories
   can be merged in any order.
 - The top menu scrolls sideways on a narrow screen (`style.css`, `nav .wrap { overflow-x: auto }`), so one
   more link does not break it.
-- Decision: only the Horse card moved, as asked. Sleazeburg 64, its C64 version and SidPlayZero stay under
-  music, where the SID and C64 things are. Moving one is a one-word change to its `section`, then
+- Decision: in this task only the Horse card moved, as asked. A later task moved the Sleazeburg games to
+  `games` as well; SidPlayZero stays under music. Moving one is a one-word change to its `section`, then
   `python3 .github/scripts/games.py`, and moving its row in the profile README.
 - Decision: `section` is required for every entry, so nothing lands in a section by default.
 
