@@ -1,5 +1,5 @@
 {
-  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: where it runs in a browser. \"download\" is optional too: a page to download it from, for one with nothing to play in a browser. An entry with neither gets a Source link only. \"section\" is the part of the homepage the card goes in: \"music\" or \"games\".",
+  "about": "The games on the homepage and the profile page. .github/scripts/games.py writes the homepage's game cards from this file, and CI checks both pages match it. \"play\" is optional: where it runs in a browser. \"download\" is optional too: a page to download it from, for one with nothing to play in a browser. An entry with neither gets a Source link only. \"section\" is the part of the homepage the card goes in: \"music\", \"games\" or \"utilities\".",
   "games": [
     {
       "name": "Sleazeburg 64",
@@ -47,6 +47,13 @@
       "source": "https://github.com/mselin/sidplayzero",
       "section": "music",
       "tags": ["CardputerZero", "LVGL", "sidplayfp", "HVSC"]
+    },
+    {
+      "name": "Zero Battery Optimization",
+      "summary": "Power control app for the M5Stack CardputerZero. Shows what the battery is doing, switches power tweaks on and off, and applies whole sets of them with one key.",
+      "source": "https://github.com/mselin/ZeroBatteryOptimization",
+      "section": "utilities",
+      "tags": ["CardputerZero", "LVGL", "C++", "Python"]
     }
   ]
 }

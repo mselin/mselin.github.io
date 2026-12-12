@@ -50,6 +50,13 @@ class Games(unittest.TestCase):
         self.assertIn("<h3>Game</h3>", rest)
         self.assertNotIn("<h3>Tune</h3>", rest)
 
+    def test_a_utility_goes_in_the_utilities_section(self):
+        tool = {"name": "Tool", "summary": "S", "source": "https://u/", "tags": [], "section": "utilities"}
+        first, last = games.markers("utilities")
+        block = games.homepage(PAGE, G + [tool]).split(first)[1].split(last)[0]
+        self.assertIn("<h3>Tool</h3>", block)
+        self.assertNotIn("<h3>Game</h3>", block)
+
     def test_a_section_without_games_is_left_empty(self):
         page = games.homepage(PAGE, G[:1])
         first, last = games.markers("games")
