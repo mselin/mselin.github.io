@@ -213,9 +213,35 @@ dialog .chat { height: 130px; }
 .estimate { margin-top: 14px; }
 .estimate output { font-weight: 700; }
 .estimate input { display: block; width: 100%; margin: 10px 0; accent-color: var(--myrtle); }
-.quote { margin: 18px 0 0; padding-left: 20px; border-left: 4px solid var(--myrtle); }
-.quote p { margin: 0 0 8px; font-size: clamp(1.125rem, 3vw, 1.5rem); line-height: 1.4; }
-.quote footer { color: var(--dim); }
+.estimate p { overflow-wrap: anywhere; }
+.landing .gap { margin: 26px 0 12px; }
+.claims, .stories { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 26px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.claims li { padding-top: 14px; border-top: 2px solid var(--myrtle); }
+.claims p { margin: 0; }
+.extensions { margin: 0; display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.extensions dt { font-weight: 600; }
+.extensions dd { margin: 2px 0 0; color: var(--dim); }
+.split { display: grid; gap: 28px 56px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.split sup { font-size: 0.6em; line-height: 0; }
+.wave { margin: 0; }
+.wave ul { position: relative; height: 260px; margin: 44px 0 10px; padding: 0; list-style: none; background: var(--panel); border: solid var(--dim); border-width: 0 0 2px 2px; font-size: 0.875rem; }
+.wave li { position: absolute; display: flex; align-items: center; gap: 8px; }
+.wave li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dim); }
+.wave .w-umber { right: 0; bottom: calc(100% + 10px); font-size: 1rem; }
+.wave .w-umber::before { width: 18px; height: 18px; background: var(--link); }
+.wave .w-last { right: 5%; bottom: 78%; }
+.wave .w-sheet { left: 22%; bottom: 54%; }
+.wave .w-shell { left: 11%; bottom: 30%; }
+.wave .w-human { left: 4%; bottom: 7%; }
+.wave figcaption { color: var(--dim); font-size: 0.875rem; }
+.stories figure { margin: 0; }
+.stories figcaption { color: var(--dim); }
+.quote { margin: 0 0 10px; padding-left: 20px; border-left: 4px solid var(--myrtle); }
+.quote p { margin: 0; font-size: 1.25rem; line-height: 1.4; }
+.metric { margin: 12px 0 0; }
+.metric b { display: block; font-size: 1.75rem; line-height: 1.2; color: var(--link); }
+.landing .sales { max-width: 440px; margin-top: 24px; color: var(--text); }
+.landing .sales p { font-size: 1rem; }
 #questions h2 { margin-bottom: 14px; }
 #questions details { margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 #questions summary { padding: 12px 18px; font-weight: 600; }
@@ -223,6 +249,7 @@ dialog .chat { height: 130px; }
 
 .foot { padding: 16px 28px; border-top: 1px solid var(--line); background: var(--side); color: var(--dim); font-size: 0.875rem; }
 .foot p { margin: 0; max-width: 90ch; }
+.foot p + p { margin-top: 8px; }
 
 @media (max-width: 760px) {
   .shell { display: block; }
@@ -235,6 +262,7 @@ dialog .chat { height: 130px; }
   .search { order: 2; flex: 1 1 100%; }
   .landing .menu { order: 1; flex-basis: 100%; }
   .band { padding: 36px 16px; }
+  .landing th, .landing td { padding-inline: 7px; }
   .landing .hero { padding-inline: 16px; }
   .foot { padding: 16px; }
 }
