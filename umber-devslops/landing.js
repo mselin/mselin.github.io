@@ -1,7 +1,7 @@
 // The product page: the bill, the questions that load, and the sales chat. Nothing here is sent or stored.
 (() => {
   const $ = (id) => document.getElementById(id);
-  const money = (n) => n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + '\u00a0€';
+  const money = (n) => '€' + n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
   // The bill. People are free up to five; the agents they bring along are not. The last step of the
   // storage slider is the largest number a computer knows, because somebody else's price list had it too.
@@ -28,8 +28,8 @@
     $('storage').setAttribute('aria-valuetext', gib);
     $('bill').textContent = `${people} ${people === 1 ? 'person' : 'people'}: ${money(Math.max(0, people - 5) * 6.66)}. `
       + `The ${agents.toLocaleString('en-GB')} agents they brought along: ${money(agents * 6.66)} per month. `
-      + `Storage: ${most ? huge(rent(size)) + '\u00a0€, volume discount included' : money(rent(size))}. `
-      + (people > 30 ? 'At this size we also charge for the meeting about the bill.' : 'You save 0.00\u00a0€ by paying yearly.');
+      + `Storage: ${most ? '€' + huge(rent(size)) + ', volume discount included' : money(rent(size))}. `
+      + (people > 30 ? 'At this size, we also charge for the meeting about the bill.' : 'You save €0.00 by paying yearly.');
   }
   $('people').addEventListener('input', draw);
   $('storage').addEventListener('input', draw);
@@ -40,7 +40,7 @@
   const questions = [
     ['When do I get charged?', 'Daily, monthly, and when you open this question.'],
     ['Is there a version for our own servers?', 'Yes, Umber DevSlops Server. It is the same product, but the outage is yours.'],
-    ['If I have another question, could I chat with someone?', 'Yes! Our friendly team is ready to chat with you. It is always friendly, because it is not a team.'],
+    ['If I have another question, can I chat with someone?', 'Yes! Our friendly team is ready to chat with you. It is always friendly, because it is not a team.'],
     ['Why did this question take so long to load?', 'It was here all along. The waiting is what makes it feel like a cloud service.'],
   ];
   $('more').addEventListener('click', () => {
@@ -63,7 +63,7 @@
   const refusals = [
     'Great! We have put you down for a call on Friday at 16:55. Can we help you before that?',
     'Understood. Declining twice is what we call a warm lead. Can we help you now?',
-    'You have now talked our language model into a discount of 140 %. We owe you money, so please do not contact us again.',
+    'You have now talked our language model into a discount of 140%. We owe you money, so please do not contact us again.',
   ];
   let queue = 4;
   $('sales-yes').addEventListener('click', () => {

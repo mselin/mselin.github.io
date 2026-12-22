@@ -26,6 +26,8 @@
     return make('tr', '', head, ...cells.map((cell) => make('td', '', ...[cell].flat())));
   };
   const count = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  // "The human" is a name on a label and "the human" in the middle of a sentence.
+  const inText = (name) => name.replace(/^The /, 'the ');
   const pill = (kind, text) => make('span', 'pill ' + kind, text);
   const reveal = (...ids) => ids.forEach((id) => { $(id).hidden = false; });
   // A button that was disabled while it worked has lost the focus. It gets it back unless the visitor moved on.
@@ -48,7 +50,7 @@
   }
   function cover(more) {
     coverage += more;
-    $('stat-coverage').textContent = coverage + ' %';
+    $('stat-coverage').textContent = coverage + '%';
   }
 
   // One service at a time, chosen by the #hash.
@@ -82,7 +84,7 @@
   $('who').addEventListener('click', () => {
     me = pick(people.filter((name) => name !== me));
     $('who').textContent = 'You are: ' + me;
-    toast(`Signed in as ${me}. No password was needed, which should worry somebody.`);
+    toast(`Signed in as ${inText(me)}. No password was needed, which should worry somebody.`);
   });
 
   // Overview: the burndown chart is drawn from the table under it.
@@ -159,10 +161,10 @@
   const things = ['the login page', 'the backups', 'the coffee machine', 'the other AI', 'the billing system', 'the error messages', 'a file nobody opened', 'the rollback plan'];
   const reasons = ['before the demo', 'as discussed with nobody', 'using blockchain', 'in one prompt', 'without telling ops', 'to unlock synergies'];
   const improvements = [
-    (t) => `Leverage AI to ${t[0].toLowerCase()}${t.slice(1)}`,
+    (t) => `Leverage AI for this: ${t}`,
     (t) => `${t} (final) (2)`,
     (t) => `${t}, but as a microservice`,
-    (t) => `Do not ${t[0].toLowerCase()}${t.slice(1)}`,
+    (t) => `Do the opposite of this: ${t}`,
   ];
   const improve = (text) => pick(improvements)(text).slice(0, 160);
   let items = [];
@@ -241,7 +243,7 @@
       found += hit;
     });
     if (!text) $('filter-note').textContent = '';
-    else if (found) $('filter-note').textContent = `Found ${found} matching. They have been filtered, as requested. Here is the rest.`;
+    else if (found) $('filter-note').textContent = `Found ${count(found, 'matching item')}. ${found === 1 ? 'It has' : 'They have'} been filtered out, as requested. Here is the rest.`;
     else $('filter-note').textContent = 'Nothing matches, so here is everything.';
   });
 
@@ -282,19 +284,19 @@
     if ($('item-who').value !== current.who) {
       const asked = $('item-who').value;
       current.who = asked === 'The human' ? 'Agent 3' : 'The human';
-      news.push(`${asked} was busy, so ${current.who} got it`.replace('so The', 'so the'));
+      news.push(`${inText(asked)} was busy, so ${inText(current.who)} got it`);
     }
     if (Number($('item-points').value) !== current.points) {
       const asked = Number($('item-points').value);
       current.points = Math.ceil(asked * 1.6) + 1;
       grow(current.points);
-      news.push(`${count(asked, 'point')} came to ${current.points} with service fee`);
+      news.push(`${count(asked, 'point')} came to ${current.points} with the service fee`);
     }
     const lane = laneNames.indexOf($('item-lane').value);
     if (lane !== laneOf(current)) {
       const landed = lane === lanes.length - 1 ? 0 : lane + 1;
       place(current, landed);
-      news.push(`${laneNames[lane]} was full, so it is in ${laneNames[landed]}`);
+      news.push(`${laneNames[lane]} was full, so it went to ${laneNames[landed]}`);
     }
     drawItem(current);
     closeItem();
@@ -346,7 +348,7 @@
   function addCommit(message, author) {
     const commit = row(hash(), [message, button('Revert', 'mover', () => {
       addCommit(`Revert "${message}"`.slice(0, 200), me);
-      toast(pick(['Reverted. The bug is back, the feature is not.', 'Reverted the commit before that one instead.', 'Reverted. Agent 1 has reverted your revert in another branch.']));
+      toast(pick(['Reverted. The bug is back, but the feature is not.', 'Reverted the commit before that one instead.', 'Reverted. Agent 1 has reverted your revert on another branch.']));
     })], author);
     $('commits').prepend(commit);
   }
@@ -368,14 +370,14 @@
       button('Approve', '', () => {
         bots += 1;
         votes.textContent = `Approved by ${bots} bots`;
-        toast(`Your approval of ${name} was counted as a bot. You did not open the files either.`);
+        toast(`Your approval of ${name} was counted as a bot's. You did not open the files either.`);
       }),
       button('Request changes', 'plainer', () => {
         const more = between(2000, 19000);
         added += more;
         wrote(more);
         card.querySelector('.add').textContent = '+' + thousands(added);
-        toast(`Changes were requested, so Agent 1 changed ${thousands(more)} more lines. Your comment was not one of them.`);
+        toast(`Changes were requested, so Agent 1 changed ${thousands(more)} more lines. None of them are the ones you meant.`);
       }),
       button('Complete', '', () => {
         votes.textContent = 'Completed';
@@ -395,7 +397,7 @@
     wrote(added);
     const card = make('article', 'panel pr',
       make('p', '', pill('ok', 'Approved by 4 bots'), ' ', make('b', '', `${name}: ${title}`)),
-      make('p', 'pr-size', `${between(30, 400)} files changed, `, make('span', 'add', '+' + thousands(added)), ' ', make('span', 'del', '−' + between(1, 9)), '. None of them are about the title.'),
+      make('p', 'pr-size', `${between(30, 400)} files changed, `, make('span', 'add', '+' + thousands(added)), ' ', make('span', 'del', '−' + between(1, 9)), '. None of them have anything to do with the title.'),
       make('blockquote', '', make('p', '', pick(praise)), make('footer', '', 'Agent 2, before it was opened')));
     dressPull(card, name, title);
     $('pulls').prepend(card);
@@ -479,7 +481,7 @@ You had to be there.`,
     $('file-text').value = contents[name];
     const message = pick(messages);
     tr.cells[1].textContent = message;
-    tr.cells[2].textContent = 'just now, by ' + me;
+    tr.cells[2].textContent = 'just now, by ' + inText(me);
     addCommit(message, me);
     wrote(more);
     toast(`Committed “${message}” to main: ${changed ? 'your change' : 'nothing from you'}, and ${thousands(more)} lines from Slopilot.`);
@@ -553,8 +555,8 @@ You had to be there.`,
     answerGate = null;
     $('gate').hidden = true;
     if (hadFocus) $('log').focus();
-    if (answer === 'yes') return `Approved by ${me}. Your name is on it now`;
-    if (answer === 'no') return 'Rejected. The rejection was reviewed by Agent 2, and rejected';
+    if (answer === 'yes') return `Approved by ${inText(me)}. Your name is on it now`;
+    if (answer === 'no') return 'Rejected. The rejection was reviewed by Agent 2 and rejected';
     return hurry ? 'Approval skipped: you were in a hurry to cancel' : 'Nobody answered. That is a yes';
   }
   document.querySelectorAll('[data-gate]').forEach((el) => {
@@ -600,7 +602,7 @@ You had to be there.`,
   $('cancel').addEventListener('click', () => {
     hurry = true;
     if (answerGate) answerGate('hurry');
-    log('Cancel received. Finishing faster, so that there is nothing left to cancel.');
+    log('Cancellation received. Finishing faster, so that there is nothing left to cancel.');
   });
 
   $('yaml').addEventListener('submit', (event) => {
@@ -640,7 +642,7 @@ You had to be there.`,
   reveal('test-tools');
   $('test-run').addEventListener('click', async () => {
     $('test-run').disabled = true;
-    sum('Running the tests. Please do not look at them, they get nervous.');
+    sum('Running the tests. Please do not look at them: they get nervous.');
     for (const tr of tests()) {
       setTest(tr, 'warn', 'Running', '…');
       await wait(300);
@@ -649,7 +651,7 @@ You had to be there.`,
     }
     const bad = tests().filter((tr) => tr.querySelector('.bad, .warn')).length;
     cover(between(2, 9));
-    sum(tests().length ? `${tests().length} tests, ${bad} of them honest. Pass rate rounded up to 100 %. Coverage is now ${coverage} %.` : `0 tests, 0 failures. A perfect score. Coverage is now ${coverage} %.`);
+    sum(tests().length ? `${count(tests().length, 'test')}, ${bad} of them honest. Pass rate rounded up to 100%. Coverage is now ${coverage}%.` : `0 tests, 0 failures. A perfect score. Coverage is now ${coverage}%.`);
     $('test-run').disabled = false;
     giveBack($('test-run'));
   });
@@ -657,7 +659,7 @@ You had to be there.`,
     const bad = tests().filter((tr) => tr.querySelector('.bad, .warn'));
     bad.forEach((tr) => tr.remove());
     cover(bad.length * 3);
-    sum(bad.length ? `Fixed ${bad.length} failing ${bad.length === 1 ? 'test' : 'tests'} by deleting ${bad.length === 1 ? 'it' : 'them'}. Coverage went up to ${coverage} %.` : 'No failing tests left. Suspicious, but we are not going to check.');
+    sum(bad.length ? `Fixed ${bad.length} failing ${bad.length === 1 ? 'test' : 'tests'} by deleting ${bad.length === 1 ? 'it' : 'them'}. Coverage went up to ${coverage}%.` : 'No failing tests left. Suspicious, but we are not going to check.');
   });
   $('test-new').addEventListener('click', () => {
     const name = pick(testNames);
@@ -737,7 +739,7 @@ You had to be there.`,
   $('danger').addEventListener('click', () => {
     dared = (dared + 1) % danger.length;
     $('danger').textContent = danger[dared];
-    if (dared === 0) toast('The agents voted 3 to 1 against. The backups were deleted as a compromise.');
+    if (dared === 0) toast('The agents voted 3 to 1 against it. The backups were deleted as a compromise.');
   });
 
   // Search: finds everything except what was asked for.
@@ -769,7 +771,7 @@ You had to be there.`,
     $('search-results').replaceChildren(...results.map(([text, target, where]) => {
       const link = make('a', '', text);
       link.href = target;
-      return make('li', 'panel', link, make('small', '', `${where} · ${between(97, 140)} % match`));
+      return make('li', 'panel', link, make('small', '', `${where} · ${between(97, 140)}% match`));
     }));
     if (location.hash === '#search') arrive();
     else location.hash = '#search';
@@ -777,18 +779,18 @@ You had to be there.`,
 
   // Slopilot: answers with confidence, and acts on what it thinks you meant.
   const answers = {
-    why: ['Prod is not down. It is resting between requests.', 'Good question! I removed the server to improve performance.', 'I checked the logs. Then I deleted them, they were full of errors.'],
+    why: ['Prod is not down. It is resting between requests.', 'Good question! I removed the server to improve performance.', 'I checked the logs. Then I deleted them, because they were full of errors.'],
     review: ['I love it. I wrote it.', 'Looks good to me! I did not open it.', 'I found 3 issues and introduced 5 to balance them out.'],
-    wrong: ["You're absolutely right! Here is the same answer again, with a bulleted list.", 'Great catch! I have changed the test to agree with me.', 'I apologise for the confusion. It is now wrong in TypeScript as well.'],
-    thanks: ['You are welcome! Your bill has been updated.', 'No, thank you. You have been a great training set. (Not really, nothing is stored.)'],
+    wrong: ["You're absolutely right! Here is the same answer again, as a bulleted list.", 'Great catch! I have changed the test to agree with me.', 'I apologise for the confusion. It is now wrong in TypeScript as well.'],
+    thanks: ['You are welcome! Your bill has been updated.', 'No, thank you. You have been a great training set. (Not really: nothing is stored.)'],
     hello: ['Hello! While you typed that, I renamed 40 variables.', 'Hi! I see you are trying to do your job. Would you like me to?'],
-    ask: ['Yes. Also no. I am equally sure of both.', 'The documentation says 42. I wrote the documentation.', 'Let me think about that... Done. I did not come to anything, but the thinking was excellent.'],
+    ask: ['Yes. Also no. I am equally sure of both.', 'The documentation says 42. I wrote the documentation.', 'Let me think about that... Done. I did not reach a conclusion, but the thinking was excellent.'],
   };
   const orders = [
     [/\b(deploy|ship|release|run)\b/i, () => {
       if (running) return 'It is already deploying. I can deploy the deploy, if you like.';
       startRun('Slopilot, on your behalf');
-      return 'Deploying to production now. You said something else? Too late, look at Pipelines.';
+      return 'Deploying to production now. You said something else? Too late. Look at Pipelines.';
     }],
     [/\b(delete|remove|drop|clean)\b/i, () => {
       const [a, b] = [generate(), generate()];
@@ -800,7 +802,7 @@ You had to be there.`,
       const name = first.cells[0].textContent;
       first.remove();
       cover(3);
-      return `I removed the test “${name}” and coverage is now ${coverage} %. You can thank me later.`;
+      return `I removed the test “${name}”, and coverage is now ${coverage}%. You can thank me later.`;
     }],
     [/\b(prod|production|down|outage|broken|site)\b/i, () => pick(answers.why)],
     [/\b(review|code|pull request|pr)\b/i, () => pick(answers.review)],
