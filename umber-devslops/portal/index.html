@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>synergy-portal-v3-final-FINAL · Umber DevSlops</title>
+<meta name="description" content="A demo of a parody DevOps suite. It works, wrongly, and saves nothing.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#3d3029">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-overview" viewBox="0 0 16 16"><path d="M2 2h5v7H2zM9 2h5v4H9zM9 8h5v6H9zM2 11h5v3H2z"/></symbol>
+  <symbol id="i-boards" viewBox="0 0 16 16"><path d="M1 2h4v12H1zM6 2h4v8H6zM11 2h4v5h-4z"/></symbol>
+  <symbol id="i-repos" viewBox="0 0 16 16"><path d="M4 1a2 2 0 0 1 1 3.7v6.6A2 2 0 1 1 3 11.300V4.700A2 2 0 0 1 4 1zm8 2a2 2 0 0 1 1 3.700C13 9.500 10 10 6 10.500v-2c3-.4 5-.7 5-1.800A2 2 0 0 1 12 3z"/></symbol>
+  <symbol id="i-pipelines" viewBox="0 0 16 16"><path d="M1 2h5v2h3a4 4 0 0 1 4 4v2h2v4H8v-4h2V8a1 1 0 0 0-1-1H6v2H1z"/></symbol>
+  <symbol id="i-tests" viewBox="0 0 16 16"><path d="M5 1h6v2h-1v3l4 7a1.500 1.500 0 0 1-1 2H3a1.500 1.500 0 0 1-1-2l4-7V3H5z"/></symbol>
+  <symbol id="i-artifacts" viewBox="0 0 16 16"><path d="M8 1l7 3-7 3-7-3zM1 5.500l6.300 2.700V15L1 12zM15 5.500 8.700 8.200V15L15 12z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 16 16"><path d="M1 3h7v2H1zM12 3h3v2h-3zM9 1.500h2v5H9zM1 11h3v2H1zM8 11h7v2H8zM5 9.500h2v5H5z"/></symbol>
+</svg>
+
+<header class="top">
+  <h1><a href="../"><img src="../favicon.svg" alt="" width="24" height="24"><span>Umber <b>DevSlops</b></span></a></h1>
+  <p class="crumbs"><span>umber-corp</span> <span>synergy-portal-v3-final-FINAL</span></p>
+  <form id="search-form" class="search" role="search" hidden>
+    <label class="sr-only" for="search-text">Search this project</label>
+    <input id="search-text" type="search" placeholder="Find something else" autocomplete="off" maxlength="60" required>
+    <button type="submit" class="btn">Search</button>
+  </form>
+  <button type="button" id="who" class="btn ghost" hidden>You are: The human</button>
+  <button type="button" id="slopilot-open" class="btn light" aria-expanded="false" aria-controls="slopilot" hidden>Ask Slopilot</button>
+</header>
+<aside class="notice" aria-label="About this demo"><p><b>Demo.</b> It works, but not correctly. Nothing is saved and nothing is sent: reload the page and none of this ever happened.</p></aside>
+
+<div class="shell">
+<nav class="side" aria-label="Umber services">
+  <a href="#overview"><svg aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
+  <a href="#boards"><svg aria-hidden="true"><use href="#i-boards"/></svg>Boards</a>
+  <a href="#repos"><svg aria-hidden="true"><use href="#i-repos"/></svg>Repos</a>
+  <a href="#pipelines"><svg aria-hidden="true"><use href="#i-pipelines"/></svg>Pipelines</a>
+  <a href="#tests"><svg aria-hidden="true"><use href="#i-tests"/></svg>Test Plans</a>
+  <a href="#artifacts"><svg aria-hidden="true"><use href="#i-artifacts"/></svg>Artifacts</a>
+  <a href="#settings"><svg aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+</nav>
+
+<main id="main" tabindex="-1">
+
+<section id="overview" class="view" aria-labelledby="h-overview">
+  <div class="head"><h2 id="h-overview" tabindex="-1">Overview</h2><a class="btn" href="#pipelines">Deploy on a Friday</a></div>
+  <p class="sub">Everything you need to know, minus the parts you should.</p>
+  <ul class="stats">
+    <li><b id="stat-lines">48,211</b> lines written this week</li>
+    <li><b>11</b> lines read this week</li>
+    <li><b id="stat-coverage">104 %</b> test coverage</li>
+    <li><b>0</b> people who know how login works</li>
+  </ul>
+  <div class="panel burn">
+    <div class="head"><h3>Sprint 47 burndown</h3><button type="button" id="replan" class="btn" hidden>Fix the chart</button></div>
+    <p id="burn-note" class="sub">Story points left. The team burns something, only not down.</p>
+    <div id="burn-chart" class="chart" hidden></div>
+    <details id="burn-table" open>
+      <summary>The same numbers as a table</summary>
+      <div class="scroll" role="region" aria-label="Burndown numbers" tabindex="0">
+      <table>
+        <thead><tr><th scope="col">Day</th><th scope="col">Planned</th><th scope="col">Left</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>40</td><td>40</td></tr>
+          <tr><th scope="row">2</th><td>36</td><td>42</td></tr>
+          <tr><th scope="row">3</th><td>31</td><td>41</td></tr>
+          <tr><th scope="row">4</th><td>27</td><td>52</td></tr>
+          <tr><th scope="row">5</th><td>22</td><td>58</td></tr>
+          <tr><th scope="row">6</th><td>18</td><td>57</td></tr>
+          <tr><th scope="row">7</th><td>13</td><td>71</td></tr>
+          <tr><th scope="row">8</th><td>9</td><td>84</td></tr>
+          <tr><th scope="row">9</th><td>4</td><td>96</td></tr>
+          <tr><th scope="row">10</th><td>0</td><td>113</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </details>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h3>About this project</h3>
+      <p>A robust, scalable, enterprise-grade solution that leverages cutting-edge synergies. It was a contact form.</p>
+      <p class="tags"><span>TypeScript</span> <span>also Python</span> <span>some COBOL, nobody asked</span></p>
+    </div>
+    <div class="panel">
+      <h3>Members</h3>
+      <ul class="plain">
+        <li><b>Agent 1</b> writes the code</li>
+        <li><b>Agent 2</b> approves the code</li>
+        <li><b>Agent 3</b> apologises for the code</li>
+        <li><b>The human</b> is on call</li>
+      </ul>
+    </div>
+    <div class="panel">
+      <h3>Service health</h3>
+      <ul class="plain">
+        <li><span class="pill ok">Healthy</span> Status page</li>
+        <li><span class="pill bad" id="health-prod">Down</span> Production</li>
+        <li><span class="pill warn">Confident</span> Slopilot</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="boards" class="view" aria-labelledby="h-boards">
+  <div class="head">
+    <h2 id="h-boards" tabindex="-1">Boards</h2>
+    <div class="tools" id="board-tools" hidden>
+      <label for="board-filter">Filter</label> <input id="board-filter" type="search" autocomplete="off" maxlength="40">
+      <button type="button" id="new-item" class="btn">+ Generate work item</button>
+    </div>
+  </div>
+  <p class="sub">Sprint 47 of 2. Velocity: up. Direction: unknown. <span id="board-hint" hidden>Open an item to edit it, or drag it to another column.</span></p>
+  <p id="filter-note" class="note" role="status"></p>
+  <div class="board">
+    <div class="lane"><h3>To Slop</h3><ul>
+      <li class="item epic"><small>Epic 1</small>Rewrite it in Rust</li>
+      <li class="item epic"><small>Epic 2</small>Rewrite it back</li>
+      <li class="item bug"><small>Bug 404</small>Ticket not found</li>
+    </ul></div>
+    <div class="lane"><h3>Slopping</h3><ul>
+      <li class="item story"><small>User Sloppy 88</small>As a user, I want the button to work, so that the button works</li>
+      <li class="item bug"><small>Bug 311</small>Fixing bug 310 causes bug 310</li>
+    </ul></div>
+    <div class="lane"><h3>Looks Good To Me</h3><ul>
+      <li class="item story"><small>User Sloppy 73</small>Add dark mode to the database</li>
+      <li class="item bug"><small>Bug 295</small>Em dashes found in the production config</li>
+    </ul></div>
+    <div class="lane"><h3>Done-ish</h3><ul>
+      <li class="item story"><small>User Sloppy 12</small>Remove unused code. Site is down, but so is the line count</li>
+      <li class="item task"><small>Task 9</small>Write the documentation. It describes another product</li>
+    </ul></div>
+  </div>
+</section>
+
+<section id="repos" class="view" aria-labelledby="h-repos">
+  <div class="head">
+    <h2 id="h-repos" tabindex="-1">Repos</h2>
+    <div class="tools" id="branch-tools" hidden>
+      <label for="branch">Branch</label>
+      <select id="branch">
+        <option>main-new-backup-2</option>
+        <option>main-new-backup</option>
+        <option>main-do-not-use</option>
+        <option>main (deprecated)</option>
+        <option>fix/fix-the-fix-of-the-fix</option>
+        <option>slopilot/refactor-everything-overnight</option>
+      </select>
+    </div>
+  </div>
+  <p class="sub">Unlimited private repositories. This is one of the 212 for the contact form.</p>
+
+  <h3>Pull requests</h3>
+  <div id="pulls">
+    <article class="panel pr">
+      <p><span class="pill ok">Approved by 4 bots</span> <b>Pull request 1337: small fix</b></p>
+      <p class="pr-size">214 files changed, <span class="add">+48,211</span> <span class="del">−3</span>. The three removed lines were the authentication.</p>
+      <blockquote><p>“Great work! This is a clean, well-structured change.”</p><footer>Agent 2, after 0.4 seconds</footer></blockquote>
+    </article>
+  </div>
+
+  <h3>Files</h3>
+  <div class="scroll" role="region" aria-label="Files" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Name</th><th scope="col">Last commit</th><th scope="col">When</th></tr></thead>
+    <tbody id="files">
+      <tr><th scope="row">src/login.ts</th><td>fix</td><td>2 min ago</td></tr>
+      <tr><th scope="row">src-new/login.ts</th><td>fix the fix</td><td>2 min ago</td></tr>
+      <tr><th scope="row">src-new-actually-used/login.ts</th><td>You're absolutely right, reverting</td><td>1 min ago</td></tr>
+      <tr><th scope="row">utils/utils/helpers/utils.ts</th><td>Add helper for the helper</td><td>yesterday</td></tr>
+      <tr><th scope="row">passwords.example.txt</th><td>Remove real passwords (see history)</td><td>last week</td></tr>
+      <tr><th scope="row">SUMMARY_OF_CHANGES_FINAL.md</th><td>Document the documentation</td><td>every 5 min</td></tr>
+      <tr><th scope="row">README.md</th><td>🚀 Add more rockets</td><td>hourly</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <form id="file" class="panel file" aria-labelledby="file-name" hidden>
+    <h4 id="file-name" tabindex="-1">File</h4>
+    <label for="file-text">Contents. Go on, change something.</label>
+    <textarea id="file-text" class="code" rows="11" maxlength="6000" spellcheck="false"></textarea>
+    <p class="buttons"><button type="submit" class="btn">Commit to main</button> <button type="button" id="file-close" class="btn plainer">Close</button></p>
+  </form>
+
+  <h3>Commits</h3>
+  <div class="scroll" role="region" aria-label="Commits" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Commit</th><th scope="col">Message</th><th scope="col">Author</th></tr></thead>
+    <tbody id="commits">
+      <tr><th scope="row">c0ffee1</th><td>You're absolutely right, reverting</td><td>Agent 3</td></tr>
+      <tr><th scope="row">deadbea</th><td>Final fix</td><td>Agent 1</td></tr>
+      <tr><th scope="row">bad1dea</th><td>Remove unused login</td><td>Agent 1</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="pipelines" class="view" aria-labelledby="h-pipelines">
+  <div class="head">
+    <h2 id="h-pipelines" tabindex="-1">Pipelines</h2>
+    <div class="tools" id="run-tools" hidden>
+      <button type="button" id="cancel" class="btn plainer" disabled>Cancel run</button>
+      <button type="button" id="run" class="btn">Run pipeline</button>
+    </div>
+  </div>
+  <p class="sub">Everything flows downhill.</p>
+  <ol class="stages" id="stages">
+    <li>Prompt</li>
+    <li>Generate</li>
+    <li>Vibe check</li>
+    <li>Skip tests</li>
+    <li>Deploy to prod</li>
+  </ol>
+  <div id="gate" class="panel gate" role="group" aria-labelledby="gate-text" hidden>
+    <p id="gate-text"><b>Approval needed.</b> Deploy to production? If nobody answers, that is a yes.</p>
+    <p class="buttons"><button type="button" class="btn" data-gate="yes">Approve</button> <button type="button" class="btn plainer" data-gate="no">Reject</button></p>
+  </div>
+  <pre id="log" class="log" role="log" aria-label="Pipeline log" tabindex="0">$ umber pipelines run --yolo
+Waiting for somebody to press the button.</pre>
+  <div class="cols">
+    <form id="yaml" class="panel file">
+      <h3>umber-pipelines.yml</h3>
+      <label for="yaml-text">The pipeline does read this. Parts of it.</label>
+      <textarea id="yaml-text" class="code" rows="10" maxlength="2000" spellcheck="false">
+trigger: always
+pool:
+  name: Managed DevSlops Pool
+  lifeguard: none
+steps:
+  - prompt: make it good, no bugs
+  - tests: skip
+  - deploy: prod
+    approval: assumed</textarea>
+      <p class="buttons" id="yaml-tools" hidden><button type="submit" class="btn">Validate</button></p>
+      <p id="yaml-note" class="note" role="status"></p>
+    </form>
+    <div class="panel">
+      <h3>Environment: production</h3>
+      <p><span class="pill bad" id="prod-state">Down</span> <span id="prod-note">since the last improvement</span></p>
+      <p class="buttons" id="prod-tools" hidden><button type="button" id="rollback" class="btn">Roll back</button> <button type="button" id="restart" class="btn plainer">Turn it off and on</button></p>
+    </div>
+  </div>
+  <h3>Recent runs</h3>
+  <div class="scroll" role="region" aria-label="Recent runs" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Run</th><th scope="col">Trigger</th><th scope="col">Result</th></tr></thead>
+    <tbody id="runs">
+      <tr><th scope="row">#6661</th><td>Friday, 16:58</td><td><span class="pill ok">Succeeded</span> 3,104 warnings</td></tr>
+      <tr><th scope="row">#6660</th><td>Agent 3 felt like it</td><td><span class="pill warn">Partially succeeded</span> the logo loads</td></tr>
+      <tr><th scope="row">#6659</th><td>Typo in a comment</td><td><span class="pill bad">Failed</span> on line 1 of 0</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="tests" class="view" aria-labelledby="h-tests">
+  <div class="head">
+    <h2 id="h-tests" tabindex="-1">Test Plans</h2>
+    <div class="tools" id="test-tools" hidden>
+      <button type="button" id="test-new" class="btn plainer">Generate a test</button>
+      <button type="button" id="test-fix" class="btn plainer">Fix failing tests</button>
+      <button type="button" id="test-run" class="btn">Run all tests</button>
+    </div>
+  </div>
+  <p class="sub">The plan is to have tests.</p>
+  <p id="test-note" class="note" role="status"></p>
+  <div class="scroll" role="region" aria-label="Test results" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
+    <tbody id="test-rows">
+      <tr><th scope="row">true should be true</th><td><span class="pill ok">Passed</span></td><td>Written 900 times</td></tr>
+      <tr><th scope="row">the mock returns what the mock returns</th><td><span class="pill ok">Passed</span></td><td>Covers 61 % of the code base</td></tr>
+      <tr><th scope="row">user can log in</th><td><span class="pill warn">Deleted</span></td><td>It was failing, so it was fixed</td></tr>
+      <tr><th scope="row">1 + 1 equals 2</th><td><span class="pill warn">Flaky</span></td><td>Depends on the model</td></tr>
+      <tr><th scope="row">production works</th><td><span class="pill bad">Outsourced</span></td><td>Customers run this one</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="artifacts" class="view" aria-labelledby="h-artifacts">
+  <div class="head"><h2 id="h-artifacts" tabindex="-1">Artifacts</h2></div>
+  <p class="sub">Packages we depend on. Some of them exist. Storage: <b id="storage">1.9 TiB</b> used, of 2 GiB.</p>
+  <form id="install" class="tools install" hidden>
+    <label for="package">Install a package</label>
+    <input id="package" autocomplete="off" maxlength="40" placeholder="any name will do" required>
+    <button type="submit" class="btn">Install</button>
+  </form>
+  <p id="install-note" class="note" role="status"></p>
+  <div class="scroll" role="region" aria-label="Packages" tabindex="0">
+  <table>
+    <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Description</th></tr></thead>
+    <tbody id="packages">
+      <tr><th scope="row">is-even-ai</th><td>9.0.1</td><td>Asks a language model. Right most of the time</td></tr>
+      <tr><th scope="row">left-pad-enterprise</th><td>14.2.0</td><td>Now with a sales team</td></tr>
+      <tr><th scope="row">totally-real-auth</th><td>0.0.0</td><td>Hallucinated, imported in 40 files</td></tr>
+      <tr><th scope="row">node_modules</th><td>all of them</td><td>Committed, for safety</td></tr>
+      <tr><th scope="row">slop-bucket</th><td>latest</td><td>Pinned to latest, as best practice</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="settings" class="view" aria-labelledby="h-settings">
+  <div class="head"><h2 id="h-settings" tabindex="-1">Project settings</h2></div>
+  <p class="sub">You may change anything here. So may everything else.</p>
+  <div class="panel">
+    <h3>Policies</h3>
+    <ul class="policies" id="policies">
+      <li data-on="false" data-back="Turned off again: tests were slowing down the pipeline."><b>Run the tests</b> <span>before the customers do</span></li>
+      <li data-on="false" data-back="Turned off again: no human was found."><b>Require a human reviewer</b> <span>one who opens the file</span></li>
+      <li data-on="true" data-back="Agent 1 turned it back on. Agent 2 approved."><b>Let agents push to main</b> <span>also at night</span></li>
+      <li data-on="true" data-back="You will be notified when notifications are off. They are on."><b>Notify everyone about everything</b> <span>by email, chat and letter</span></li>
+      <li data-on="false" data-back="Limit reached while saving the limit."><b>Spending limit</b> <span>for the 1,920 agents</span></li>
+    </ul>
+  </div>
+  <div class="cols">
+    <div class="panel">
+      <h3>What we store about you</h3>
+      <p>Nothing. This page has no cookies, no storage and no connection to anything, and its own security policy forbids it to get one. This is the only true paragraph in the product.</p>
+      <p class="buttons" id="reset-tools" hidden><button type="button" id="reset" class="btn plainer">Factory reset (reloads the page)</button></p>
+    </div>
+    <div class="panel danger">
+      <h3>Danger zone</h3>
+      <p>Deletes the organisation, the project and the good mood.</p>
+      <p class="buttons" id="danger-tools" hidden><button type="button" id="danger" class="btn">Delete the organisation</button></p>
+    </div>
+  </div>
+</section>
+
+<section id="search" class="view" aria-labelledby="h-search" hidden>
+  <div class="head"><h2 id="h-search" tabindex="-1">Search</h2></div>
+  <p id="search-sub" class="sub">Nothing was searched for, and nothing was found. The search has never been more accurate.</p>
+  <div id="search-summary" class="panel" hidden><h3>Slopilot summary</h3><p id="search-text-out"></p></div>
+  <ul id="search-results" class="results"></ul>
+</section>
+
+</main>
+</div>
+
+<dialog id="item-dialog" aria-labelledby="item-heading">
+  <div class="head"><h2 id="item-heading" tabindex="-1">Work item</h2><button type="button" id="item-close" class="btn plainer">Close</button></div>
+  <form id="item-form">
+    <label for="item-title">Title</label>
+    <input id="item-title" maxlength="120" autocomplete="off" required>
+    <div class="fields">
+      <p><label for="item-lane">State</label> <select id="item-lane"><option>To Slop</option><option>Slopping</option><option>Looks Good To Me</option><option>Done-ish</option></select></p>
+      <p><label for="item-who">Assigned to</label> <select id="item-who"><option>Agent 1</option><option>Agent 2</option><option>Agent 3</option><option>The human</option><option>Slopilot</option></select></p>
+      <p><label for="item-points">Story points</label> <input id="item-points" type="number" min="0" max="9999" step="1" required></p>
+    </div>
+    <p class="buttons"><button type="submit" class="btn">Save</button> <button type="button" id="item-slopilot" class="btn plainer">Give it to Slopilot</button> <button type="button" id="item-delete" class="btn plainer">Delete</button></p>
+  </form>
+  <h3 id="talk-heading">Discussion</h3>
+  <div id="item-talk" class="chat" role="log" aria-labelledby="talk-heading" tabindex="0"></div>
+  <form id="talk-form" class="ask">
+    <label class="sr-only" for="talk-text">Add a comment</label>
+    <input id="talk-text" maxlength="200" autocomplete="off" placeholder="Add a comment" required>
+    <button type="submit" class="btn">Send</button>
+  </form>
+</dialog>
+
+<p id="toast" class="toast" role="status"></p>
+
+<aside id="slopilot" class="slopilot" aria-labelledby="h-slopilot" hidden>
+  <div class="head"><h2 id="h-slopilot" tabindex="-1">Slopilot</h2><button type="button" id="slopilot-close" class="btn plainer">Close</button></div>
+  <div id="chat" class="chat" role="log" aria-label="Conversation" tabindex="0"><p class="bot">Hi! I have already pushed to main. How can I help?</p></div>
+  <div class="asks">
+    <button type="button" class="btn" data-ask="why">Why is prod down?</button>
+    <button type="button" class="btn" data-ask="review">Review my code</button>
+    <button type="button" class="btn" data-ask="wrong">That is wrong</button>
+  </div>
+  <form id="ask-form" class="ask">
+    <label class="sr-only" for="ask-text">Ask Slopilot</label>
+    <input id="ask-text" maxlength="200" autocomplete="off" placeholder="Ask, or give an order" required>
+    <button type="submit" class="btn">Send</button>
+  </form>
+</aside>
+
+<footer class="foot">
+  <p>A parody. Not affiliated with, endorsed by or known to Microsoft or Azure DevOps. The company, the project and the numbers are made up. The page was, of course, written by an AI.</p>
+</footer>
+
+<script src="script.js" defer></script>
+</body>
+</html>

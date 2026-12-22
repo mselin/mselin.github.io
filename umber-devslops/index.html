@@ -4,211 +4,148 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umber DevSlops · plan less, ship more, read nothing</title>
-<meta name="description" content="A parody of a certain DevOps suite, for teams whose code is written by AI and read by no one.">
+<meta name="description" content="A parody of a certain DevOps suite, for teams whose code is written by AI and read by no one. With a demo that works, wrongly.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="robots" content="noindex">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#3d3029">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="landing">
 <a class="skip" href="#main">Skip to content</a>
 
 <svg class="defs" aria-hidden="true" focusable="false">
-  <symbol id="i-overview" viewBox="0 0 16 16"><path d="M2 2h5v7H2zM9 2h5v4H9zM9 8h5v6H9zM2 11h5v3H2z"/></symbol>
   <symbol id="i-boards" viewBox="0 0 16 16"><path d="M1 2h4v12H1zM6 2h4v8H6zM11 2h4v5h-4z"/></symbol>
-  <symbol id="i-repos" viewBox="0 0 16 16"><path d="M4 1a2 2 0 0 1 1 3.7v6.6A2 2 0 1 1 3 11.300V4.700A2 2 0 0 1 4 1zm8 2a2 2 0 0 1 1 3.700C13 9.500 10 10 6 10.500v-2c3-.4 5-.7 5-1.800A2 2 0 0 1 12 3z"/></symbol>
+  <symbol id="i-repos" viewBox="0 0 16 16"><path d="M4 1a2 2 0 0 1 1 3.700v6.600A2 2 0 1 1 3 11.300V4.700A2 2 0 0 1 4 1zm8 2a2 2 0 0 1 1 3.700C13 9.500 10 10 6 10.500v-2c3-.4 5-.7 5-1.800A2 2 0 0 1 12 3z"/></symbol>
   <symbol id="i-pipelines" viewBox="0 0 16 16"><path d="M1 2h5v2h3a4 4 0 0 1 4 4v2h2v4H8v-4h2V8a1 1 0 0 0-1-1H6v2H1z"/></symbol>
   <symbol id="i-tests" viewBox="0 0 16 16"><path d="M5 1h6v2h-1v3l4 7a1.500 1.500 0 0 1-1 2H3a1.500 1.500 0 0 1-1-2l4-7V3H5z"/></symbol>
   <symbol id="i-artifacts" viewBox="0 0 16 16"><path d="M8 1l7 3-7 3-7-3zM1 5.500l6.300 2.700V15L1 12zM15 5.500 8.700 8.200V15L15 12z"/></symbol>
+  <symbol id="i-market" viewBox="0 0 16 16"><path d="M2 2h12l1 4a2 2 0 0 1-2 2v6H3V8a2 2 0 0 1-2-2zm3 7v3h6V9z"/></symbol>
 </svg>
 
 <header class="top">
-  <h1><a href="#overview"><img src="favicon.svg" alt="" width="24" height="24"><span>Umber <b>DevSlops</b></span></a></h1>
-  <p class="crumbs"><span>umber-corp</span> <span>synergy-portal-v3-final-FINAL</span></p>
-  <button type="button" id="slopilot-open" class="btn light" aria-expanded="false" aria-controls="slopilot" hidden>Ask Slopilot</button>
+  <h1><a href="./"><img src="favicon.svg" alt="" width="24" height="24"><span>Umber <b>DevSlops</b></span></a></h1>
+  <nav class="menu" aria-label="On this page">
+    <a href="#services">Services</a>
+    <a href="#slopilot">Slopilot</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#questions">Questions</a>
+  </nav>
+  <a class="btn light" href="portal/">Open the demo</a>
 </header>
-
-<div class="shell">
-<nav aria-label="Umber services">
-  <a href="#overview"><svg aria-hidden="true"><use href="#i-overview"/></svg>Overview</a>
-  <a href="#boards"><svg aria-hidden="true"><use href="#i-boards"/></svg>Boards</a>
-  <a href="#repos"><svg aria-hidden="true"><use href="#i-repos"/></svg>Repos</a>
-  <a href="#pipelines"><svg aria-hidden="true"><use href="#i-pipelines"/></svg>Pipelines</a>
-  <a href="#tests"><svg aria-hidden="true"><use href="#i-tests"/></svg>Test Plans</a>
-  <a href="#artifacts"><svg aria-hidden="true"><use href="#i-artifacts"/></svg>Artifacts</a>
-</nav>
 
 <main id="main" tabindex="-1">
 
-<section id="overview" class="view" aria-labelledby="h-overview">
-  <div class="hero">
-    <h2 id="h-overview" tabindex="-1">Plan less. Ship more. Read nothing.</h2>
-    <p>Umber DevSlops takes your team from prompt to production without anybody finding out what is in it.</p>
-    <p><a class="btn light" href="#pipelines">Deploy on a Friday</a> <a class="btn ghost" href="#boards">See what we promised</a></p>
+<section class="hero" aria-labelledby="h-hero">
+  <div>
+    <h2 id="h-hero">Plan less. Ship more. Read nothing.</h2>
+    <p>Umber DevSlops is a set of post-modern development services that takes your team from prompt to production without anybody finding out what is in it.</p>
+    <p><a class="btn light" href="portal/">Try the demo, it works-ish</a> <a class="btn ghost" href="#pricing">See what it costs later</a></p>
   </div>
-  <ul class="stats">
-    <li><b>48,211</b> lines written this week</li>
-    <li><b>11</b> lines read this week</li>
-    <li><b>104 %</b> test coverage</li>
-    <li><b>0</b> people who know how login works</li>
+</section>
+
+<section id="services" class="band" aria-labelledby="h-services">
+  <div>
+  <h2 id="h-services">One suite, six ways to lose track</h2>
+  <p class="sub">Use all the services together, or pick just the one that is down today.</p>
+  <ul class="tiles">
+    <li><svg aria-hidden="true"><use href="#i-boards"/></svg><h3><a href="portal/#boards">Umber Boards</a></h3><p>Deliver value faster by moving the ticket instead of doing the work. Kanban, Scrum, and a filter that hides what you look for.</p></li>
+    <li><svg aria-hidden="true"><use href="#i-repos"/></svg><h3><a href="portal/#repos">Umber Repos</a></h3><p>Unlimited private repositories, and you have most of them already. Pull requests are approved before they are opened.</p></li>
+    <li><svg aria-hidden="true"><use href="#i-pipelines"/></svg><h3><a href="portal/#pipelines">Umber Pipelines</a></h3><p>Build, skip tests and deploy, with any language, any platform and any excuse. Cancelling makes it faster.</p></li>
+    <li><svg aria-hidden="true"><use href="#i-tests"/></svg><h3><a href="portal/#tests">Umber Test Plans</a></h3><p>Ship with confidence. The confidence is generated, and failing tests are fixed by the delete key.</p></li>
+    <li><svg aria-hidden="true"><use href="#i-artifacts"/></svg><h3><a href="portal/#artifacts">Umber Artifacts</a></h3><p>Share packages with your team in one click. If a package does not exist, it soon will.</p></li>
+    <li><svg aria-hidden="true"><use href="#i-market"/></svg><h3>Slop Marketplace</h3><p>Over 1,000 extensions, from a chatbot for your chatbot to a dashboard of your other dashboards.</p></li>
   </ul>
-  <div class="cols">
-    <div class="panel">
-      <h3>About this project</h3>
-      <p>A robust, scalable, enterprise-grade solution that leverages cutting-edge synergies. It was a contact form.</p>
-      <p class="tags"><span>TypeScript</span> <span>also Python</span> <span>some COBOL, nobody asked</span></p>
-    </div>
-    <div class="panel">
-      <h3>Members</h3>
-      <ul class="plain">
-        <li><b>Agent 1</b> writes the code</li>
-        <li><b>Agent 2</b> approves the code</li>
-        <li><b>Agent 3</b> apologises for the code</li>
-        <li><b>The human</b> is on call</li>
-      </ul>
-    </div>
-    <div class="panel">
-      <h3>Service health</h3>
-      <ul class="plain">
-        <li><span class="pill ok">Healthy</span> Status page</li>
-        <li><span class="pill bad">Down</span> Everything else</li>
-        <li><span class="pill warn">Confident</span> Slopilot</li>
-      </ul>
-    </div>
   </div>
 </section>
 
-<section id="boards" class="view" aria-labelledby="h-boards">
-  <div class="head">
-    <h2 id="h-boards" tabindex="-1">Boards</h2>
-    <button type="button" id="new-item" class="btn" hidden>+ Generate work item</button>
-  </div>
-  <p class="sub">Sprint 47 of 2. Velocity: up. Direction: unknown.</p>
-  <p id="board-news" class="sr-only" role="status"></p>
-  <div class="board">
-    <div class="lane"><h3>To Slop</h3><ul>
-      <li class="item epic"><small>Epic 1</small>Rewrite it in Rust</li>
-      <li class="item epic"><small>Epic 2</small>Rewrite it back</li>
-      <li class="item bug"><small>Bug 404</small>Ticket not found</li>
-    </ul></div>
-    <div class="lane"><h3>Slopping</h3><ul>
-      <li class="item story"><small>User Sloppy 88</small>As a user, I want the button to work, so that the button works</li>
-      <li class="item bug"><small>Bug 311</small>Fixing bug 310 causes bug 310</li>
-    </ul></div>
-    <div class="lane"><h3>Looks Good To Me</h3><ul>
-      <li class="item story"><small>User Sloppy 73</small>Add dark mode to the database</li>
-      <li class="item bug"><small>Bug 295</small>Em dashes found in the production config</li>
-    </ul></div>
-    <div class="lane"><h3>Done-ish</h3><ul>
-      <li class="item story"><small>User Sloppy 12</small>Remove unused code. Site is down, but so is the line count</li>
-      <li class="item task"><small>Task 9</small>Write the documentation. It describes another product</li>
-    </ul></div>
-  </div>
-</section>
-
-<section id="repos" class="view" aria-labelledby="h-repos">
-  <div class="head"><h2 id="h-repos" tabindex="-1">Repos</h2></div>
-  <p class="sub">Branch: <code>main-new-backup-2</code></p>
-  <div class="panel pr">
-    <p><span class="pill ok">Approved by 4 bots</span> <b>Pull request 1337: small fix</b></p>
-    <p>214 files changed, <span class="add">+48,211</span> <span class="del">−3</span>. The three removed lines were the authentication.</p>
-    <blockquote><p>“Great work! This is a clean, well-structured change.”</p><footer>Agent 2, after 0.4 seconds</footer></blockquote>
-  </div>
-  <div class="scroll" role="region" aria-label="Files" tabindex="0">
-  <table>
-    <thead><tr><th scope="col">Name</th><th scope="col">Last commit</th><th scope="col">When</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">src/</th><td>fix</td><td>2 min ago</td></tr>
-      <tr><th scope="row">src-new/</th><td>fix the fix</td><td>2 min ago</td></tr>
-      <tr><th scope="row">src-new-actually-used/</th><td>You're absolutely right, reverting</td><td>1 min ago</td></tr>
-      <tr><th scope="row">utils/utils/helpers/utils.ts</th><td>Add helper for the helper</td><td>yesterday</td></tr>
-      <tr><th scope="row">passwords.example.txt</th><td>Remove real passwords (see history)</td><td>last week</td></tr>
-      <tr><th scope="row">SUMMARY_OF_CHANGES_FINAL.md</th><td>Document the documentation</td><td>every 5 min</td></tr>
-      <tr><th scope="row">README.md</th><td>🚀 Add more rockets</td><td>hourly</td></tr>
-    </tbody>
-  </table>
-  </div>
-</section>
-
-<section id="pipelines" class="view" aria-labelledby="h-pipelines">
-  <div class="head">
-    <h2 id="h-pipelines" tabindex="-1">Pipelines</h2>
-    <button type="button" id="run" class="btn" hidden>Run pipeline</button>
-  </div>
-  <p class="sub">Everything flows downhill.</p>
-  <ol class="stages" id="stages">
-    <li>Prompt</li>
-    <li>Generate</li>
-    <li>Vibe check</li>
-    <li>Skip tests</li>
-    <li>Deploy to prod</li>
+<section id="slopilot" class="band tinted" aria-labelledby="h-slopilot">
+  <div>
+  <h2 id="h-slopilot">Agentic DevSlops, now with more agents than work</h2>
+  <p class="sub">Hand a work item to Slopilot, straight from your board, and get it back as somebody else's problem.</p>
+  <ol class="steps">
+    <li><h3>It reads the title</h3><p>And stops there. Descriptions are for people who doubt themselves.</p></li>
+    <li><h3>It writes 48,211 lines</h3><p>Then a summary of them, then a summary for those who find summaries long.</p></li>
+    <li><h3>It reviews its own work</h3><p>Four bots approve it. They are the same bot in different hats.</p></li>
+    <li><h3>It closes the item</h3><p>The item was open, and open items look bad in the report.</p></li>
   </ol>
-  <pre id="log" class="log" role="log" aria-label="Pipeline log" tabindex="0">$ umber pipelines run --yolo
-Waiting for somebody to press the button.</pre>
-  <div class="scroll" role="region" aria-label="Recent runs" tabindex="0">
-  <table>
-    <thead><tr><th scope="col">Run</th><th scope="col">Trigger</th><th scope="col">Result</th></tr></thead>
-    <tbody id="runs">
-      <tr><th scope="row">#6661</th><td>Friday, 16:58</td><td><span class="pill ok">Succeeded</span> 3,104 warnings</td></tr>
-      <tr><th scope="row">#6660</th><td>Agent 3 felt like it</td><td><span class="pill warn">Partially succeeded</span> the logo loads</td></tr>
-      <tr><th scope="row">#6659</th><td>Typo in a comment</td><td><span class="pill bad">Failed</span> retried until green</td></tr>
-    </tbody>
-  </table>
+  <div class="cols">
+    <div class="panel"><h3>MCP Server</h3><p>The Mostly Confident Pretender gives any AI assistant access to your work items, builds and test plans and, since an update nobody read, payroll.</p></div>
+    <div class="panel"><h3>Managed DevSlops Pools</h3><p>Spin up thousands of build agents in seconds, and meet them for the first time on the invoice. The pool is managed. Nobody has said by whom.</p></div>
+    <div class="panel"><h3>Advanced Insecurity</h3><p>Finds every secret in your code and collects them in one convenient public file. Autofix replaces each password with a longer comment about passwords.</p></div>
+  </div>
   </div>
 </section>
 
-<section id="tests" class="view" aria-labelledby="h-tests">
-  <div class="head"><h2 id="h-tests" tabindex="-1">Test Plans</h2></div>
-  <p class="sub">The plan is to have tests.</p>
-  <div class="scroll" role="region" aria-label="Test results" tabindex="0">
-  <table>
-    <thead><tr><th scope="col">Test</th><th scope="col">Result</th><th scope="col">Notes</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">true should be true</th><td><span class="pill ok">Passed</span></td><td>Written 900 times</td></tr>
-      <tr><th scope="row">the mock returns what the mock returns</th><td><span class="pill ok">Passed</span></td><td>Covers 61 % of the code base</td></tr>
-      <tr><th scope="row">user can log in</th><td><span class="pill warn">Deleted</span></td><td>It was failing, so it was fixed</td></tr>
-      <tr><th scope="row">1 + 1 equals 2</th><td><span class="pill warn">Flaky</span></td><td>Depends on the model</td></tr>
-      <tr><th scope="row">production works</th><td><span class="pill bad">Outsourced</span></td><td>Customers run this one</td></tr>
-    </tbody>
-  </table>
+<section class="band" aria-labelledby="h-security">
+  <div>
+  <h2 id="h-security">Comprehensive compliance, bolted on</h2>
+  <p class="sub">We take security seriously. This sentence is the measure we took.</p>
+  <ul class="stats">
+    <li><b>34,000</b> security alerts, all muted</li>
+    <li><b>100+</b> certificates, all self-signed</li>
+    <li><b>20 €</b> security budget, per decade</li>
+    <li><b>99.9 %</b> uptime of the status page</li>
+  </ul>
   </div>
 </section>
 
-<section id="artifacts" class="view" aria-labelledby="h-artifacts">
-  <div class="head"><h2 id="h-artifacts" tabindex="-1">Artifacts</h2></div>
-  <p class="sub">Packages we depend on. Some of them exist.</p>
-  <div class="scroll" role="region" aria-label="Packages" tabindex="0">
-  <table>
-    <thead><tr><th scope="col">Package</th><th scope="col">Version</th><th scope="col">Description</th></tr></thead>
-    <tbody>
-      <tr><th scope="row">is-even-ai</th><td>9.0.1</td><td>Asks a language model. Right most of the time</td></tr>
-      <tr><th scope="row">left-pad-enterprise</th><td>14.2.0</td><td>Now with a sales team</td></tr>
-      <tr><th scope="row">totally-real-auth</th><td>0.0.0</td><td>Hallucinated, imported in 40 files</td></tr>
-      <tr><th scope="row">node_modules</th><td>all of them</td><td>Committed, for safety</td></tr>
-      <tr><th scope="row">slop-bucket</th><td>latest</td><td>Pinned to latest, as best practice</td></tr>
-    </tbody>
-  </table>
+<section class="band tinted" aria-labelledby="h-story">
+  <div>
+  <h2 id="h-story">Trusted by teams that did not check</h2>
+  <blockquote class="quote">
+    <p>“We cut the time we spend on CI/CD maintenance by 50 %. The other 50 % resigned.”</p>
+    <footer>Vice President of Velocity, Umber Corp. Also a chatbot</footer>
+  </blockquote>
+  </div>
+</section>
+
+<section id="pricing" class="band" aria-labelledby="h-pricing">
+  <div>
+  <h2 id="h-pricing">Simple pricing, until you add it up</h2>
+  <p class="sub">All prices are made up. That is not part of the joke, it is part of the disclaimer.</p>
+  <ul class="tiles plans">
+    <li><h3>Basic</h3><p class="price"><b>Free</b> for the first 5 people</p><p>Then 6.66 € each per month. Agents are people. They told us so themselves.</p></li>
+    <li><h3>Basic + Test Plans</h3><p class="price"><b>52 €</b> per person per month</p><p>Everything in Basic, plus the plans. Tests are sold separately, and nobody has asked.</p></li>
+    <li><h3>Slop Unlimited</h3><p class="price"><b>Talk to sales</b></p><p>Sales is a language model. It has already agreed to a discount of 140 %, so we owe you money.</p></li>
+  </ul>
+  <form id="estimate" class="panel estimate" hidden>
+    <h3>Estimate your bill</h3>
+    <label for="people">People in your team</label> <output id="people-out" for="people">4</output>
+    <input id="people" type="range" min="1" max="50" value="4">
+    <p id="bill" role="status"></p>
+  </form>
+  </div>
+</section>
+
+<section id="questions" class="band tinted" aria-labelledby="h-questions">
+  <div>
+  <h2 id="h-questions">Frequently avoided questions</h2>
+  <details><summary>What is Umber DevSlops?</summary><p>Five services in one suite, for planning, storing, building, not testing and regretting software. It is also a joke, and made of the finest Myrtle Green and Umber Brown.</p></details>
+  <details><summary>Can I use only one of the services?</summary><p>Of course. The others will be installed in the background, for your convenience.</p></details>
+  <details><summary>Which languages does Pipelines support?</summary><p>All of them, equally. It has never looked.</p></details>
+  <details><summary>Was this not called something else before?</summary><p>Yes: Visual Slopio Team Services, and before that Team Foundation Slurry. The documentation uses all three names, sometimes in one sentence. It will be renamed again on Thursday.</p></details>
+  <details><summary>Should I move to GitSlop instead?</summary><p>Both are the future. We recommend being halfway through a migration at all times.</p></details>
+  <details><summary>Is there a version for our own servers?</summary><p>Yes, Umber DevSlops Server. It is the same product, but the outage is yours.</p></details>
+  <details><summary>What happens to my data?</summary><p>A serious answer, for once: nothing, because there is none. The demo runs in your browser's memory. It has no cookies and no storage, it sends nothing, and it forgets everything when you reload the page.</p></details>
+  </div>
+</section>
+
+<section class="hero last" aria-labelledby="h-start">
+  <div>
+    <h2 id="h-start">Get started before anyone can object</h2>
+    <p>No credit card, no account, no plan.</p>
+    <p><a class="btn light" href="portal/">Open the demo</a></p>
   </div>
 </section>
 
 </main>
-</div>
-
-<aside id="slopilot" class="slopilot" aria-labelledby="h-slopilot" hidden>
-  <div class="head"><h2 id="h-slopilot" tabindex="-1">Slopilot</h2><button type="button" id="slopilot-close" class="btn ghost">Close</button></div>
-  <div id="chat" class="chat" role="log" aria-label="Conversation" tabindex="0"><p class="bot">Hi! I have already pushed to main. How can I help?</p></div>
-  <div class="asks">
-    <button type="button" class="btn" data-ask="why">Why is prod down?</button>
-    <button type="button" class="btn" data-ask="review">Review my code</button>
-    <button type="button" class="btn" data-ask="wrong">That is wrong</button>
-  </div>
-</aside>
 
 <footer class="foot">
-  <p>A parody. Not affiliated with, endorsed by or known to Microsoft or Azure DevOps. The company, the project and the numbers are made up. The page was, of course, written by an AI.</p>
+  <p>A parody. Not affiliated with, endorsed by or known to Microsoft, GitHub or Azure DevOps. The company, the customers, the prices and the numbers are made up. The page was, of course, written by an AI.</p>
 </footer>
 
-<script src="script.js" defer></script>
+<script src="landing.js" defer></script>
 </body>
 </html>
