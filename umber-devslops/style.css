@@ -223,17 +223,21 @@ dialog .chat { height: 130px; }
 .extensions dd { margin: 2px 0 0; color: var(--dim); }
 .split { display: grid; gap: 28px 56px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
 .split sup { font-size: 0.6em; line-height: 0; }
-.wave { margin: 0; }
-.wave ul { position: relative; height: 260px; margin: 44px 0 10px; padding: 0; list-style: none; background: var(--panel); border: solid var(--dim); border-width: 0 0 2px 2px; font-size: 0.875rem; }
+.wave { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin: 44px 0 0; }
+.wave ul { position: relative; height: 260px; margin: 0; padding: 0; list-style: none; background: var(--panel); border: solid var(--dim); border-width: 0 0 2px 2px; font-size: 0.875rem; }
 .wave li { position: absolute; display: flex; align-items: center; gap: 8px; }
 .wave li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dim); }
+/* The dot is the position, so the two furthest to the right have it after their name. */
+.wave .w-umber, .wave .w-last { flex-direction: row-reverse; }
 .wave .w-umber { right: 0; bottom: calc(100% + 10px); font-size: 1rem; }
 .wave .w-umber::before { width: 18px; height: 18px; background: var(--link); }
-.wave .w-last { right: 5%; bottom: 78%; }
+.wave .w-last { right: 12%; bottom: 78%; }
 .wave .w-sheet { left: 22%; bottom: 54%; }
 .wave .w-shell { left: 11%; bottom: 30%; }
 .wave .w-human { left: 4%; bottom: 7%; }
-.wave figcaption { color: var(--dim); font-size: 0.875rem; }
+.wave p { margin: 0; color: var(--dim); font-size: 0.875rem; text-align: center; }
+.wave .axis-y { writing-mode: vertical-rl; transform: rotate(180deg); }
+.wave .axis-x { grid-column: 2; }
 .stories figure { margin: 0; }
 .stories figcaption { color: var(--dim); }
 .quote { margin: 0 0 10px; padding-left: 20px; border-left: 4px solid var(--myrtle); }
