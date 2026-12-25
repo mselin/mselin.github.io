@@ -10,7 +10,8 @@ range=${1:?usage: tools/blast-radius <base>..<head>}
 medium_at=${BLAST_MEDIUM_AT:-3}
 high_at=${BLAST_HIGH_AT:-10}
 
-files=$(git diff --name-only "$range")
+# A rename counts as both of its paths: moving a guardrail away removes it.
+files=$(git diff --name-only --no-renames "$range")
 [ -n "$files" ] || { echo low; exit 0; }
 
 if [ -f .blast-radius-critical ] &&

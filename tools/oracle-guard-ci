@@ -6,7 +6,8 @@
 set -euo pipefail
 
 range=${1:?usage: tools/oracle-guard-ci <base>...<head>}
-files=$(git diff --name-only "$range")
+# A rename counts as both of its paths: moving a test out of the oracle removes it from there.
+files=$(git diff --name-only --no-renames "$range")
 oracle=$(grep -E '^(tests/acceptance/|specs/)' <<<"$files" || true)
 other=$(grep -Ev '^(tests/acceptance/|specs/)' <<<"$files" | grep . || true)
 

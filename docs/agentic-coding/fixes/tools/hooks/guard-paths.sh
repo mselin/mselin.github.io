@@ -18,6 +18,15 @@ paths=$(hook_paths) || deny "unreadable hook input"
 [ -z "$paths" ] && exit 0
 root=$(hook_root)
 cwd=$(hook_cwd)
+real_root=$(cd "$root" 2>/dev/null && pwd -P) || real_root=$root
+
+# The path with the links in its directories followed. What does not exist yet has none.
+physical() {
+  local dir=${1%/*} rest=/${1##*/}
+  while [ -n "$dir" ] && [ ! -d "$dir" ]; do rest=/${dir##*/}$rest; dir=${dir%/*}; done
+  dir=$(cd "${dir:-/}" && pwd -P) || return 1
+  echo "${dir%/}$rest"
+}
 
 check() {
   local path=$1 abs rel
@@ -30,6 +39,11 @@ check() {
   esac
   rel=${abs#"$root"/}
   [ "$rel" = "$abs" ] && deny "$path is outside the project"
+  # The lanes hold where the file really is, not where a link makes it look to be.
+  [ -L "$abs" ] && deny "$path is a symbolic link"
+  abs=$(physical "$abs") || deny "$path: cannot be resolved"
+  rel=${abs#"$real_root"/}
+  [ "$rel" = "$abs" ] && deny "$path leads outside the project"
 
   case "$role" in
     test-author)

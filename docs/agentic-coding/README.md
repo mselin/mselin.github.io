@@ -15,7 +15,7 @@ Download: <https://mselin.github.io/docs/agentic-coding.zip>. To apply it to a p
 | [`docs/03-software-factory-note.md`](docs/03-software-factory-note.md) | Reading note on the software-factory video, with research and the decision that duplication, dead-code and complexity gates are required. Same text as `claude/software-factory-note.md`. |
 | [`docs/04-gates.md`](docs/04-gates.md) | How those gates are built into the kit, what was tested and what was not. Same text as `claude/agentic-coding-gates.md`. |
 | [`kit/`](kit/) | The files from the implementation note, as they came, ready to copy into a repository root. Works with Claude Code and OpenAI Codex. Read the fit section first: parts of the kit duplicate what devcontainer-speckit already does. |
-| [`fixes/`](fixes/) | Corrected versions of four of the kit's files, found while fitting the kit to a repository. `HANDOVER.md` lists what each corrects. |
+| [`fixes/`](fixes/) | Corrected versions of some of the kit's files, found while fitting the kit to a repository. `HANDOVER.md` lists what each corrects. |
 | [`kit-test/run.sh`](kit-test/run.sh), [`kit-test/gates.sh`](kit-test/gates.sh) | Test harness for the kit's scripts. Needs bash, git, jq, make and python3 with PyYAML. Optional, and skipped when absent: shellcheck, the Codex CLI (permission profiles and gates in the real sandbox), and the gate analyzers jscpd, ruff, vulture, golangci-lint with Go, and Fallow. Run `bash kit-test/run.sh` from this directory. |
 
 The bundle also held the first video's auto-caption transcript and seventeen slide screenshots. They are

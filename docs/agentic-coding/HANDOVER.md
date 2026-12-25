@@ -76,6 +76,17 @@ Found while fitting the kit to `mselin/mselin.github.io`. `apply --fixes` uses t
 
 The kit's harness gives the same result with the corrected files in place as without them.
 
+Found in a review of the package on 25 Dec 2026, each by getting past the guard in a throwaway repository:
+
+| File | The kit | Corrected | Why |
+|---|---|---|---|
+| `tools/oracle-guard-ci`, `tools/blast-radius` | See a renamed file by its new name only | Count both names | Moving a test out of `tests/acceptance/` passed the oracle guard, and moving a workflow out of `.github/` was `low` |
+| `tools/gates/introduced`, `tools/gates/run` | Do not look at the analyzer's exit code | An exit code that is not one of a run that worked fails the gate | An analyzer that stopped with an error reported nothing, and the gate passed |
+| `tools/path-guard-ci` | Sees no files in a merge commit | Checks what the merge itself changed | A merge commit could change the oracle |
+| `tools/hooks/guard-paths.sh` | Goes by the path as written | Goes by where the file really is | A link under `tests/` let the test author write to `src/` |
+
+In the kit's harness, the C# and Java checks no longer need jscpd.
+
 ## What fitting it took in mselin.github.io
 
 The fitted files are at the root of [that repository](https://github.com/mselin/mselin.github.io).

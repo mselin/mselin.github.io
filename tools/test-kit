@@ -139,7 +139,7 @@ guard() { # role path [cwd]
   else
     payload=$(jq -n --arg r "$role" --arg p "$path" --arg c "$cwd" '{cwd:$c, agent_type:$r, tool_name:"Edit", tool_input:{file_path:$p}}')
   fi
-  CLAUDE_PROJECT_DIR=$ROOT "$KIT/tools/hooks/guard-paths.sh" <<<"$payload" 2>/dev/null
+  CLAUDE_PROJECT_DIR=${GUARD_ROOT:-$ROOT} "$KIT/tools/hooks/guard-paths.sh" <<<"$payload" 2>/dev/null
   echo $?
 }
 expect "main may edit the oracle"                0 "$(guard main        $ROOT/tests/acceptance/a_test.go)"
@@ -156,6 +156,15 @@ expect "test-author blocked on src"              2 "$(guard test-author $ROOT/sr
 expect "reviewer blocked everywhere"             2 "$(guard reviewer    $ROOT/README.md)"
 expect "another agent type has no lane, inside"  0 "$(guard general-purpose $ROOT/specs/12/spec.md)"
 expect "another agent type has no lane, outside" 0 "$(guard general-purpose /somewhere/else/notes.md)"
+# Links: the lane is where the file really is. The project itself may be reached through one.
+mkdir -p "$TMP/links/real/src" "$TMP/links/real/tests/unit" "$TMP/links/real/specs"
+ln -s ../src "$TMP/links/real/tests/code"; ln -s ../specs/x.md "$TMP/links/real/src/x.md"; ln -s real "$TMP/links/proj"
+ln -s /tmp "$TMP/links/real/src/out"
+LINKED=$TMP/links/proj
+expect "test-author blocked, linked directory"   2 "$(GUARD_ROOT=$LINKED guard test-author "$LINKED/tests/code/a.go")"
+expect "implementer blocked, linked file"        2 "$(GUARD_ROOT=$LINKED guard implementer "$LINKED/src/x.md")"
+expect "implementer blocked, link out of the project" 2 "$(GUARD_ROOT=$LINKED guard implementer "$LINKED/src/out/a.go")"
+expect "a project reached through a link: tests" 0 "$(GUARD_ROOT=$LINKED guard test-author "$LINKED/tests/unit/new/a_test.go")"
 CLAUDE_PROJECT_DIR=$ROOT "$KIT/tools/hooks/guard-paths.sh" <<<'not json' 2>/dev/null
 expect "malformed input blocks"                  2 $?
 nb=$(jq -n '{cwd:"/r/proj", agent_type:"implementer", tool_name:"NotebookEdit", tool_input:{notebook_path:"/r/proj/specs/x.ipynb"}}')
@@ -320,6 +329,13 @@ tools/path-guard-ci "$base..HEAD" 2>/dev/null; expect "test-author touching src 
 git reset -q --hard "$good"
 echo t3 > tests/acceptance/a; git add -A; git commit -qm "human fix"
 tools/path-guard-ci "$base..HEAD" 2>/dev/null; expect "human commit without trailer passes" 0 $?
+git reset -q --hard "$good"; git checkout -q -b side; echo q > src/q; git add -A; git commit -qm side
+git checkout -q main; echo w > src/w; git add -A; git commit -qm "impl3" --trailer "Role: implementer"; before=$(git rev-parse HEAD)
+git merge -q --no-commit side >/dev/null 2>&1; git commit -qm "merge" --trailer "Role: implementer"
+tools/path-guard-ci "$base..HEAD" 2>/dev/null; expect "an implementer's plain merge passes" 0 $?
+git reset -q --hard "$before"; git merge -q --no-commit side >/dev/null 2>&1; echo changed > specs/1/spec.md; git add -A
+git commit -qm "merge" --trailer "Role: implementer"
+tools/path-guard-ci "$base..HEAD" 2>/dev/null; expect "a merge that changes the oracle by itself fails" 1 $?
 fi
 
 if has tools/oracle-guard-ci; then
@@ -338,6 +354,9 @@ git checkout -q main; echo m > src/moved; git add -A; git commit -qm "main moves
 git checkout -q tests-pr
 tools/oracle-guard-ci "main...HEAD" 2>/dev/null; expect "three-dot range ignores base drift" 0 $?
 tools/oracle-guard-ci "HEAD...HEAD" 2>/dev/null; expect "empty range passes" 0 $?
+seq 40 > tests/acceptance/long; git add -A; git commit -qm long; git checkout -q -b move-pr
+mkdir old; git mv tests/acceptance/long old/long; git commit -qm move
+tools/oracle-guard-ci "HEAD~1...HEAD" 2>/dev/null; expect "a test moved out of the oracle fails" 1 $?
 fi
 
 section "blast-radius"
@@ -355,6 +374,8 @@ rm tools/reach
 echo b2 > src/auth/b; git add -A; git commit -qm auth
 expect "critical path: high despite no reach" high  "$(tools/blast-radius "$base..HEAD")"
 expect "empty range: low"                    low    "$(tools/blast-radius "HEAD..HEAD")"
+seq 40 > src/auth/long; git add -A; git commit -qm long; git mv src/auth/long src/ui/long; git commit -qm move
+expect "critical file moved away: high"      high   "$(tools/blast-radius "HEAD~1..HEAD")"
 # This repository's own list: what the owner merges, and what merges when green.
 R=$TMP/r; newrepo "$R"
 mkdir -p tools; cp "$KIT/tools/blast-radius" tools/; cp "$KIT/.blast-radius-critical" .
@@ -503,6 +524,16 @@ PY
 else
   note "jscpd not installed: skipped"
 fi
+
+section "gates: an analyzer that fails"
+mkrepo crash python && mkdir -p src && echo 'x = 1' > src/a.py && commit base && echo 'y = 2' >> src/a.py
+mkdir -p "$GT/crash-bin"
+for t in ruff vulture; do printf '#!/bin/sh\necho "error: bad settings" >&2\nexit 2\n' > "$GT/crash-bin/$t"; chmod +x "$GT/crash-bin/$t"; done
+expect "complexity: a failing ruff fails the gate"     1 "$(PATH=$GT/crash-bin:$PATH gate complexity)"
+expect "  and says why"                                yes "$(said "bad settings")"
+expect "dead: a failing vulture fails the gate"        1 "$(PATH=$GT/crash-bin:$PATH gate dead)"
+printf 'GATE_STACKS=""\nGATE_SRC="src"\nGATE_COMPLEXITY_CMD="ruff"\n' > .gates/gates.conf
+expect "a command of the project's own that fails, too" 1 "$(PATH=$GT/crash-bin:$PATH gate complexity)"
 
 section "gates: complexity and dead code, Python (ruff, vulture)"
 if have ruff && have vulture && has .gates/vulture.toml; then

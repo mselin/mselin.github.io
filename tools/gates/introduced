@@ -4,18 +4,30 @@
 # and column numbers, so code that only moved is not new, and a finding whose
 # text changed (a function that grew more complex) is.
 #
-# usage: tools/gates/introduced <label> [--match ERE] -- <command> [args...]
+# An analyzer that fails reports nothing, which must not pass for a clean result: an exit code
+# that is not one of --exits fails the gate.
+#
+# usage: tools/gates/introduced <label> [--match ERE] [--exits "0 1"] -- <command> [args...]
 #   --match  keep only findings that match this pattern (one build, several gates)
+#   --exits  the exit codes of a run that worked, findings or not. Without it: 0, or any code
+#            that comes with a finding
 # env: GATE_BASE (see lib.sh), GATE_CACHE (base results, default $TMPDIR/gates-cache)
 set -u
 
 # shellcheck source=tools/gates/lib.sh
 . "$(dirname "$0")/lib.sh"
 
-label=${1:?usage: introduced <label> [--match ERE] -- <command...>}
+label=${1:?usage: introduced <label> [--match ERE] [--exits CODES] -- <command...>}
 shift
 match='.'
-if [ "${1:-}" = "--match" ]; then match=$2; shift 2; fi
+exits=""
+while :; do
+  case "${1:-}" in
+    --match) match=$2; shift 2 ;;
+    --exits) exits=$2; shift 2 ;;
+    *) break ;;
+  esac
+done
 [ "${1:-}" = "--" ] && shift
 [ $# -gt 0 ] || { echo "introduced: no command" >&2; exit 64; }
 
@@ -57,7 +69,21 @@ fi
 head_raw=${GATE_RUN_TMP:-$work}/head-$key.out
 if [ ! -f "$head_raw" ]; then
   "$@" >"$work/head.out" 2>&1
+  echo $? >"$head_raw.exit"
   sed "s#$PWD/##g" "$work/head.out" >"$head_raw"
+fi
+
+worked() { # exit code, output
+  if [ -n "$exits" ]; then
+    case " $exits " in *" $1 "*) return 0 ;; *) return 1 ;; esac
+  fi
+  [ "$1" = 0 ] || grep -Eq '^[^[:space:]:(]+[:(][0-9]+' "$2"
+}
+code=$(cat "$head_raw.exit")
+if ! worked "$code" "$head_raw"; then
+  echo "gate $label: $1 failed (exit $code), so the gate cannot judge this change."
+  tail -n 15 "$head_raw"
+  exit 3
 fi
 
 findings "$head_raw" >"$work/head.orig"
