@@ -8,6 +8,7 @@
     "ask": [
       "Edit(/.claude/**)",
       "Edit(/.codex/**)",
+      "Edit(/.gates/**)",
       "Edit(/.forgejo/**)",
       "Edit(/.github/**)",
       "Edit(/tools/**)",

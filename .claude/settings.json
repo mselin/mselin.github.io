@@ -14,13 +14,16 @@
       "Bash(make check-fast)",
       "Bash(make lint-file *)",
       "Bash(make test *)",
-      "Bash(tools/blast-radius *)"
+      "Bash(tools/blast-radius *)",
+      "Bash(tools/gates/run *)",
+      "Bash(tools/hotspots *)"
     ],
     "ask": [
       "Edit(/AGENTS.md)",
       "Edit(/CLAUDE.md)",
       "Edit(/.claude/**)",
       "Edit(/.codex/**)",
+      "Edit(/.gates/**)",
       "Edit(/.github/workflows/**)",
       "Edit(/.github/dependabot.yml)",
       "Edit(/.github/scripts/check_repo.py)",

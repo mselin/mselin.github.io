@@ -11,7 +11,7 @@ for commit in $(git rev-list --reverse "$range"); do
   role=$(git show -s --format='%(trailers:key=Role,valueonly)' "$commit" | head -n 1 | tr -d '[:space:]')
   files=$(git diff-tree --no-commit-id --name-only -r "$commit")
   case "$role" in
-    implementer) bad=$(grep -E '^(tests/acceptance/|specs/)' <<<"$files" || true) ;;
+    implementer) bad=$(grep -E '^(tests/acceptance/|specs/|\.gates/)' <<<"$files" || true) ;;
     test-author) bad=$(grep -Ev '^tests/' <<<"$files" || true) ;;
     *)           bad="" ;;
   esac

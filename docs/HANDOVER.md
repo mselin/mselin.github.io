@@ -5,87 +5,64 @@ repository leads; the task also touched the profile repository, mselin/mselin.
 
 ## Task
 
-move horse card to new section games, just after sid section.
+Updated flow. Add those to mselin and mselin.github.io. Also the md files should be stored too. So that there
+is easy way to get this package and apply it to other projects. Would like to download it, and have some sort
+of Handover.md in there.
+
+("Those" are the updated agentic coding bundle and its three notes: the kit, now with duplication, dead-code
+and complexity gates.)
 
 ## Plan
 
-1. Protocol and handover files in `docs/`. Check: both files exist on the branch. **Done.**
-2. Homepage: each `games.json` entry says which section its card goes in; `games.py` writes the cards of each
-   section between that section's markers; `index.html` gets a `games` section straight after `music`, with a
-   link in the top menu. Check: the Horse card is inside `<section id="games">` and nowhere else, the other
-   three cards are still under `music`, `games.py --check` and the unit tests pass. **Done.**
-3. README of this repository describes `section`. Check: "The games" names both sections. **Done.**
-4. Checks and a look at the page: html-validate, `check_repo.py`, axe, screenshots at 320 and 1280 px wide.
-   Check: no errors, the menu still fits a phone. **Done.**
-5. Profile page (mselin/mselin): a `🎮 Games` section straight after `🎵 Music` with the Horse row in it;
-   `games_table.py` adds a new game's row to the table of its own section. Check: its unit tests and
-   `games_table.py --check` pass. **Done.**
-6. Pull requests in both repositories, merged when green (`.claude/CLAUDE.md`). Check: both merged, the live
-   homepage shows Horse under games. **Done once this file is on `main`:** a pull request is merged only
-   with "All checks passed" green.
+1. The gates in this repository: `tools/gates/`, `.gates/`, `tools/hotspots`, wired into the `Makefile`, the
+   hooks, the settings and CI. Check: `make check-full` passes with the analyzers installed. **Done.**
+2. The package in `docs/agentic-coding/`: the new bundle's notes, kit and harness, the corrected files, an
+   `apply` script, `README.md` and `HANDOVER.md`. Check: `tools/test-kit` tests `apply` and the fixes.
+   **Done.**
+3. The download, `docs/agentic-coding.zip`. Check: `kit_zip.py --check` in `make check-fast`. **Done.**
+4. The same in mselin/mselin: checks and gates, no roles, the same package folder, no zip. **Done.**
+5. A pull request in each repository. Both are blast radius `high`, so the owner merges them.
 
 ## Established
 
-- `games.json` is the list of games for both pages. Each entry's `section` is `music`, `games` or, since a
-  later task, `utilities`
-  (`.github/scripts/games.py`, `SECTIONS`); `load()` refuses an entry without one.
-- `index.html` has one pair of markers per section, `cards for music`, `cards for games` and
-  `cards for utilities`
-  (`games.py`, `markers()`); `homepage()` writes each section's cards between its pair. CI runs
-  `games.py --check`, so the page and the file cannot drift apart.
-- The profile README has the games as table rows, under Music, Games and Utilities as on the homepage. Its CI (`games_table.py --check`) compares each row with the published
-  https://mselin.github.io/games.json and finds a row by its link, in either table, so the two repositories
-  can be merged in any order.
-- The top menu scrolls sideways on a narrow screen (`style.css`, `nav .wrap { overflow-x: auto }`), so one
-  more link does not break it.
-- Decision: in this task only the Horse card moved, as asked. A later task moved the Sleazeburg games to
-  `games` as well; SidPlayZero stays under music. Moving one is a one-word change to its `section`, then
-  `python3 .github/scripts/games.py`, and moving its row in the profile README.
-- Decision: `section` is required for every entry, so nothing lands in a section by default.
+- The package folder is the same in both repositories and says nothing that is true of only one of them.
+  What fitting took is in its `HANDOVER.md`. The zip is only here, because only this repository is a site.
+- `tools/gates/*` is the kit's, unchanged. Everything fitted is in `.gates/gates.conf`.
+- The gates read `.github/scripts` (Python). The pages' JavaScript and CSS are not gated.
+- A session has no analyzers, so `gates.conf` puts a gate in the fast run only when its analyzer is
+  installed. CI installs them (`make gates-tools`) and runs every gate against the pull request's base.
+- The dead-code gate fails a new `unittest` class without `Test` in its name (`.claude/rules/tests.md`).
+- The three notes the owner uploaded are `docs/agentic-coding/docs/02` to `04`. The video transcript and the
+  slides of the bundle are someone else's work and are not stored.
 
 ## Changes
 
-- mselin/mselin.github.io, branch `games-section`, pull request 38
-  (https://github.com/mselin/mselin.github.io/pull/38):
-  - `games.json`: `section` on every entry (`music` three times, `games` for Horse), and a line about it.
-  - `.github/scripts/games.py`: `SECTIONS`, `markers(section)`; `load()` requires a known `section`;
-    `homepage()` writes each section's cards between its own markers. Tests in `test_games.py`.
-  - `index.html`: markers renamed to `cards for music`; new `<section id="games">` after music with the
-    `cards for games` markers; `games` link in the top menu after `music`.
-  - `README.md`: "The games" explains `section`; a row for `docs/` in "What is here".
-  - `docs/`: this file and the protocol.
-- mselin/mselin, branch `games-section`, pull request 13 (https://github.com/mselin/mselin/pull/13):
-  - `README.md`: `## 🎮 Games` after the Music table, with the Horse row moved into it, text unchanged.
-  - `.github/scripts/games_table.py`: `rewrite()` adds a missing game after the last row of its own
-    `section`, falling back to the last game row. Two new tests in `test_games_table.py`.
+- mselin/mselin.github.io, branch `agentic-coding-gates`: the gates, the package, the zip and its script,
+  the README, CI.
+- mselin/mselin, branch `agentic-coding-gates`: the gates and the package.
 
 ## Verification
 
-Run on the branches, all passing:
+Run on the branch, with shellcheck, Codex CLI 0.180.0, jscpd 5.4.4, ruff 0.16.9 and vulture 2.16 installed:
 
-- This repository: `python3 -m unittest discover -s .github/scripts` (11 tests), `games.py --check`,
-  `check_repo.py`, html-validate 11.21.1 on `index.html`, axe (WCAG 2.2 AA and best practice: no violations).
-- In Chromium at 1280 and 320 px: sections in the order music, games, projects; the page is not wider than
-  the screen; the menu link lands the `games` heading below the sticky bar. Cards per section: music has
-  Sleazeburg 64, Sleazeburg 64 for the C64 and SidPlayZero after the three SID cards; games has Horse only.
-- Profile repository: 14 unit tests, `games_table.py --check` against the published `games.json` and against
-  this branch's, `check_repo.py`.
+- `tools/test-kit`: 288 checks pass; 237 without the optional tools.
+- `make check-fast`, `make check-shell`, `make gates-all`, html-validate 11.21.1: pass.
+- `check_repo.py` with the private terms set: passes, the zip's contents included.
+- The kit's own harness, against the kit as it came and against a project made with `apply --fixes`: 196
+  pass, 1 fails (`golangci-lint config verify` needs a host that was out of reach).
 
-Not recorded here: the look at the live pages after merging. That happens after this file is merged, and is
-reported in the session.
+Not verified: a real Claude Code or Codex session with the hooks. The TypeScript, C# and Java gates.
 
 ## Dead ends
 
-None.
+- `tools` in `GATE_SRC`: the duplication gate fails on the kit's own `tools/gates/run`.
+- `GATE_SRC="."`: the report searches `.git`.
 
 ## Next
 
-Nothing is owed for this task. Candidates for a next one:
-
-- The Codeberg copy of the homepage (see the README) is updated by hand and has neither the games section
-  nor the game cards.
-- `games.py --markdown` prints every game's row in one list; it could print them per section, as the profile
-  README now has them.
+The owner has asked for a plan, once this is merged and deployed: rewrite the code in a literate programming
+style, split the pages into modules, and put complexity, dead-code and duplication checks over them. The
+pages' JavaScript is not gated yet; `GATE_STACKS` and `GATE_SRC` in `.gates/gates.conf` are where that starts.
 
 ## Subagent files
 

@@ -2,12 +2,16 @@
 name: retro
 description: Back-propagate what this change taught us into the project's checks.
 disable-model-invocation: true
-allowed-tools: Bash(git log *)
+allowed-tools: Bash(git log *), Bash(tools/hotspots *)
 ---
 
 Recent history:
 
 !`git log --oneline -20`
+
+Where fixes cluster:
+
+!`tools/hotspots "3 months ago" 10`
 
 For each bug, review finding or repeated correction on this branch, propose exactly one guard. Take the first form that fits:
 

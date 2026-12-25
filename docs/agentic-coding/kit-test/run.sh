@@ -2,6 +2,7 @@
 # Test harness for the kit scripts. Simulated hook payloads, temp git repos, stub `claude`.
 set -u
 KIT=${KIT:-$(cd "$(dirname "$0")/../kit" && pwd)}
+HERE=$(cd "$(dirname "$0")" && pwd)
 pass=0; fail=0
 ok()  { pass=$((pass+1)); printf '  ok   %s\n' "$1"; }
 bad() { fail=$((fail+1)); printf '  FAIL %s (wanted %s, got %s)\n' "$1" "$2" "$3"; }
@@ -9,7 +10,7 @@ expect() { # name wanted-exit actual-exit
   if [ "$2" = "$3" ]; then ok "$1"; else bad "$1" "$2" "$3"; fi
 }
 
-SCRIPTS=("$KIT"/tools/hooks/*.sh "$KIT"/tools/ticket "$KIT"/tools/path-guard-ci "$KIT"/tools/oracle-guard-ci "$KIT"/tools/blast-radius)
+SCRIPTS=("$KIT"/tools/hooks/*.sh "$KIT"/tools/ticket "$KIT"/tools/path-guard-ci "$KIT"/tools/oracle-guard-ci "$KIT"/tools/blast-radius "$KIT"/tools/hotspots)
 chmod +x "${SCRIPTS[@]}"; chmod -x "$KIT"/tools/*.json
 
 echo "== static"
@@ -31,7 +32,7 @@ PY
 expect "frontmatter parses" 0 $?
 for s in "${SCRIPTS[@]}"; do bash -n "$s"; expect "bash -n $(basename "$s")" 0 $?; done
 if command -v shellcheck >/dev/null; then
-  (cd "$KIT" && shellcheck -x tools/hooks/*.sh tools/ticket tools/path-guard-ci tools/oracle-guard-ci tools/blast-radius); expect "shellcheck" 0 $?
+  (cd "$KIT" && shellcheck -x tools/hooks/*.sh tools/ticket tools/path-guard-ci tools/oracle-guard-ci tools/blast-radius tools/hotspots); expect "shellcheck" 0 $?
 else
   echo "  (shellcheck not installed)"
 fi
@@ -251,6 +252,9 @@ AGENT_CLI=nope ticket honest; expect "unknown CLI exits 64" 64 $?
 T=$(mktemp -d); cd "$T" && git init -q && git config user.email t@t && git config user.name t && mkdir -p tools && cp -r "$KIT"/tools/* tools/ && git add -A && git commit -qm i
 tools/ticket 99 2>/dev/null; expect "missing spec exits 64" 64 $?
 
+# shellcheck source=gates.sh
+. "$HERE/gates.sh"
+
 echo "== codex permission profiles in the real sandbox"
 if command -v codex >/dev/null 2>&1; then
   X=$(mktemp -d "$HOME/.kit-test-XXXXXX"); mkdir -p "$X/home" "$X/repo"; cd "$X/repo" || exit 1
@@ -270,6 +274,38 @@ if command -v codex >/dev/null 2>&1; then
     expect "codex sandbox: reviewer (:read-only)" "src=blocked tests=blocked " "$out"
     (cd "$X/repo" && CODEX_HOME=$X/home codex -c 'default_permissions="implementer"' features list >/dev/null 2>&1); expect "codex: config loads with a role selected by -c" 0 $?
     (cd "$X/repo" && CODEX_HOME=$X/home codex -c 'default_permissions="nope"' features list >/dev/null 2>&1); expect "codex: unknown profile is a config error" 1 $?
+    # The gates themselves, run by an agent inside the implementer sandbox (.git and .gates read-only).
+    grepo() { # name stack fixture
+      mkdir -p "$X/$1" && cd "$X/$1" && git init -q && git config user.email t@t && git config user.name t
+      cp -R "$KIT/.gates" . && mkdir -p tools .codex && cp -R "$KIT/tools/gates" tools/ && cp "$KIT/.codex/config.toml" .codex/
+      sed -i "s/^GATE_STACKS=.*/GATE_STACKS=\"$2\"/" .gates/gates.conf
+      "$3" && git add -A && git commit -qm base
+      printf '[projects."%s"]\ntrust_level = "trusted"\n' "$X/$1" >> "$X/home/config.toml"
+    }
+    gsb() { CODEX_HOME=$X/home codex sandbox -P implementer -C "$X/$1" -- bash -c "$2" 2>/dev/null | tr '\n' ' '; }
+    verdict='tools/gates/run all 2>&1 | grep "^gates failed"; echo rc=${PIPESTATUS[0]}'
+    if have jscpd && have ruff && have vulture; then
+      grepo gpy python py_fixture
+      echo "# touched" >> src/orders/service.py
+      expect "codex sandbox, python: harmless change passes" "rc=0 " "$(gsb gpy "$verdict")"
+      renamed_copy src/orders/amounts.py
+      expect "codex sandbox, python: renamed copy that nobody calls fails" "gates failed: dup dead rc=1 " "$(gsb gpy "$verdict")"
+      expect "codex sandbox: implementer cannot edit gate config" "conf=blocked approved=blocked " "$(gsb gpy 'w conf "echo x >> .gates/gates.conf"; w approved "echo x >> .gates/suppressions-approved"')"
+    fi
+    if have golangci-lint && have go && have jscpd; then
+      grepo ggo go go_fixture
+      echo "// touched" >> internal/calc/calc.go
+      expect "codex sandbox, go: harmless change passes" "rc=0 " "$(gsb ggo "$verdict")"
+      printf 'package calc\n\nfunc extraUnused() int { return 1 }\n' > internal/calc/extra.go
+      expect "codex sandbox, go: new unused function fails" "gates failed: dead rc=1 " "$(gsb ggo "$verdict")"
+    fi
+    if have fallow && have jscpd; then
+      grepo gts ts ts_fixture
+      echo "// touched" >> src/index.ts
+      expect "codex sandbox, ts: harmless change passes" "rc=0 " "$(gsb gts "$verdict")"
+      printf 'export function unusedThing(): number { return 1; }\n' > src/extra.ts
+      expect "codex sandbox, ts: new unused file fails" "gates failed: dead rc=1 " "$(gsb gts "$verdict")"
+    fi
   else
     echo "  (codex sandbox not usable here: skipped)"
   fi
