@@ -8,8 +8,8 @@
 #   make pages-tools           install Playwright and its browser, as CI does
 #   make lint-file FILE=path   the quick check for one file, run after each edit
 #   make test                  the unit tests and, once there are any, the acceptance tests
-#   make gates                 the gates whose analyzer is installed (part of check-fast)
-#   make gates-all             every gate; one whose analyzer is missing fails
+#   make gates                 the gates whose analyzers are installed (part of check-fast)
+#   make gates-all             every gate; one with an analyzer missing fails
 #   make gates-tools           install the analyzers, as CI does
 
 HTML_VALIDATE := html-validate@11.21.1
@@ -33,6 +33,7 @@ check-fast: test
 	python3 .github/scripts/darktide.py --check
 	python3 .github/scripts/valheim.py --check
 	python3 .github/scripts/kit_zip.py --check
+	python3 .github/scripts/css_used.py
 	python3 .github/scripts/check_repo.py
 	@tools/gates/run fast
 
@@ -67,7 +68,7 @@ check-full: check-fast check-html check-shell check-kit check-pages gates-all
 gates-tools:
 	pipx install ruff==0.16.9
 	pipx install vulture==2.16
-	npm install --global jscpd@5.4.4
+	npm install --global jscpd@5.4.4 fallow@4.0.1 eslint@9.39.5
 
 # FILE comes from the environment, where make puts it, and not through make's own expansion.
 lint-file:

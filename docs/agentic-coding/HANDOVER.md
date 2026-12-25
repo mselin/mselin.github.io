@@ -87,6 +87,12 @@ Found in a review of the package on 25 Dec 2026, each by getting past the guard 
 
 In the kit's harness, the C# and Java checks no longer need jscpd.
 
+Added when the gates were set on that repository's web pages:
+
+| File | The kit | Now | Why |
+|---|---|---|---|
+| `tools/gates/run` | The duplication gate reads `GATE_SRC` with one settings file | `GATE_DUP_SRC` gives it paths of its own, and it runs once for each file in `GATE_DUP_CONFIGS` | ruff takes a file that is named to it for Python, so a page cannot be in `GATE_SRC`. Markup and stylesheets have to be compared as written: with the names taken out, any two cards of a page are copies |
+
 ## What fitting it took in mselin.github.io
 
 The fitted files are at the root of [that repository](https://github.com/mselin/mselin.github.io).
@@ -96,6 +102,10 @@ The fitted files are at the root of [that repository](https://github.com/mselin/
   three at pinned versions and runs `tools/gates/run all`, which fails a gate whose analyzer is missing.
 - **The gates' scope.** `GATE_SRC` is the directory of the project's own scripts. With `tools/` in it, the
   duplication gate fails on the kit's own `tools/gates/run`.
+- **The gates on web pages.** The pages there have no build and no `package.json`. Fallow takes each
+  `index.html` for an entry, once `.gates/fallow.json` names them, and follows the scripts it loads. ESLint
+  runs through `GATE_DEAD_CMD` for what Fallow leaves: a name that nothing uses inside a module. ESLint 9 has
+  no output of one finding to a line, so `.gates/` holds a small formatter for it.
 - **Ask rules.** All of `.github/` was too wide, because ordinary scripts live there. The rules name the
   workflows, Dependabot's settings and the one script that is a check. `AGENTS.md`, `CLAUDE.md` and
   `.blast-radius-critical` are guarded too.
@@ -112,9 +122,10 @@ The fitted files are at the root of [that repository](https://github.com/mselin/
 
 As of 25 Dec 2026.
 
-- The kit's harness was run here with shellcheck, Codex CLI 0.180.0, jscpd 5.4.4, ruff 0.16.9 and vulture 2.16:
-  196 checks pass. One fails for a reason outside the kit: `golangci-lint config verify` fetches its schema from
-  a host this machine could not reach. Fallow, and so the TypeScript gates, were not run here.
+- The kit's harness was run here with shellcheck, Codex CLI 0.180.0, jscpd 5.4.4, ruff 0.16.9, vulture 2.16,
+  golangci-lint 2.5.0 and Fallow 4.0.1: 207 checks pass, with the corrected files in place and without. One
+  fails for a reason outside the kit: `golangci-lint config verify` fetches its schema from a host this machine
+  could not reach.
 - No Claude Code or Codex session has run with the hooks. Everything was tested with made-up hook input.
 - A Claude Code cloud session loads hooks and ask rules only when it has one repository. It does not load allow
   rules. `make`, shellcheck and the analyzers are not in its documented tool list.

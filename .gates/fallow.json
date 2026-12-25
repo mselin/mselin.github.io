@@ -1,0 +1,11 @@
+{
+  "entry": ["**/index.html", "tests/acceptance/pages/*.test.cjs"],
+  "duplication": { "enabled": false },
+  "health": {
+    "maxCyclomatic": 10,
+    "maxCognitive": 15,
+    "maxCrap": 100000,
+    "maxFileLines": 300,
+    "ignore": ["tests/**", "**/*.html"]
+  }
+}

@@ -28,6 +28,7 @@
       "Edit(/.github/workflows/**)",
       "Edit(/.github/dependabot.yml)",
       "Edit(/.github/scripts/check_repo.py)",
+      "Edit(/.github/scripts/css_used.py)",
       "Edit(/tools/**)",
       "Edit(/Makefile)",
       "Edit(/.blast-radius-critical)",

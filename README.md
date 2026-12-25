@@ -19,7 +19,7 @@ branch. There is no build step: what is in the repository is what gets published
 | [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | The working agreements for coding agents. Codex reads the first; Claude Code reads it through the second | |
 | `.claude/`, `.codex/` | Settings for Claude Code and Codex: permission rules, hooks, the roles `test-author`, `implementer` and `reviewer`, and Codex's sandbox profiles | |
 | [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, the gates and the guards CI runs. See [Checks](#checks) | |
-| `.gates/` | Settings of the gates: which code they read, the limits, and the suppression comments the owner has approved | |
+| `.gates/` | Settings of the gates: which code and pages they read, the limits, and the suppression comments the owner has approved | |
 | [`.blast-radius-critical`](.blast-radius-critical) | The paths whose changes the owner merges. See [Coding agents](#coding-agents) | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands. [`agentic-coding/`](docs/agentic-coding/) is the package that the hooks, roles, gates and tools were made from: the notes, the kit, and a [`HANDOVER.md`](docs/agentic-coding/HANDOVER.md) on applying it to another project. `agentic-coding.zip` is the same folder as one download, written by [`kit_zip.py`](.github/scripts/kit_zip.py) | [/docs/agentic-coding.zip](https://mselin.github.io/docs/agentic-coding.zip) |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
@@ -67,9 +67,9 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 | Job | What it checks |
 |---|---|
 | Site checks | `make check-html`: every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
-| Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
+| Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods), the Valheim mod list matches [its profile](#the-valheim-mods), and [`css_used.py`](.github/scripts/css_used.py): every class and id in a stylesheet is used by a page that loads it |
 | Page tests | `make check-pages`: what the pages do in a browser, against the acceptance criteria in `specs/`. The tests in `tests/acceptance/pages/` run in [Playwright](https://playwright.dev/), serve the pages from the checkout and hold the clock |
-| Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. `make gates-all`: the change adds no duplicated code, unused code or over-complex function to the scripts, and no suppression comment the owner has not approved. On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
+| Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. `make gates-all`: the change adds no duplicated code, unused code, over-complex function or script over 300 lines, to the scripts or to the pages, and no suppression comment the owner has not approved. See [Gates](#gates). On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
@@ -86,14 +86,30 @@ make check-fast
 make check-full
 ```
 
-`check-fast` takes about a second and needs no network. It ends with the gates whose analyzer is installed
-(jscpd, ruff, vulture; `make gates-tools` installs them). `check-full` adds the slower ones: the HTML validator,
-which `npx` fetches, shellcheck, the tests of the hooks and tools, the pages in a browser (`make pages-tools`
-installs Playwright), and every gate.
+`check-fast` takes about a second and needs no network. It ends with the gates whose analyzers are installed
+(`make gates-tools` installs them). `check-full` adds the slower ones: the HTML validator, which `npx` fetches,
+shellcheck, the tests of the hooks and tools, the pages in a browser (`make pages-tools` installs Playwright),
+and every gate.
 
 `check_repo.py` also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
 line, that must never appear in the repository. A match fails the check and is reported by file and line only,
 never by the term itself, because Actions logs on a public repository are public.
+
+### Gates
+
+A gate fails a change only for what the change adds: each analyzer also reads the commit the change started
+from, and a finding that was already there does not count. The settings are in `.gates/`.
+
+| Gate | Python scripts in `.github/scripts/` | The pages: their scripts, stylesheets and HTML |
+|---|---|---|
+| Duplicated code | [jscpd](https://github.com/kucherenko/jscpd), with names and literals taken out: a copy with every name changed is still a copy | The scripts the same way. Stylesheets and HTML as they are written, so two cards of the same shape are not copies, and a pasted block is |
+| Unused code | [vulture](https://github.com/jendrikseipp/vulture) | [Fallow](https://github.com/fallow-rs/fallow): a script that no page loads, an export that nothing imports, scripts that import each other in a circle. [ESLint](https://eslint.org/): a name inside a script that nothing uses, code that can never run. The page tests are read too |
+| Complexity and size | [ruff](https://github.com/astral-sh/ruff): a function's cyclomatic complexity is at most 10 | Fallow: cyclomatic complexity at most 10, cognitive complexity at most 15, and a script is at most 300 lines |
+| Suppression comments | A new one fails unless the owner has listed it in `.gates/suppressions-approved` | The same |
+
+A stylesheet has no analyzer among these, so `css_used.py` in `make check-fast` covers its unused code: a class
+or id that no page uses, and a stylesheet that no page loads. It reads every stylesheet in full, not only
+what a change adds.
 
 ## Making changes
 
