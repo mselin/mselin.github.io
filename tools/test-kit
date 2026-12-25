@@ -839,6 +839,23 @@ fi
 cd "$KIT" || exit 1
 fi
 
+if grep -q '^COOLDOWN_DAYS' "$KIT/Makefile" 2>/dev/null; then
+section "cool-down"
+# The day npm gets from the Makefile, read as npm reads it: from the environment of a recipe.
+cooldown() { make -C "$KIT" --no-print-directory cooldown-date "$@" 2>&1; }
+days_ago() { python3 -c 'import datetime as d, sys
+print((d.datetime.now(d.timezone.utc) - d.timedelta(days=int(sys.argv[1]))).date())' "$1"; }
+set_days=$(sed -n 's/^COOLDOWN_DAYS := *//p' "$KIT/Makefile")
+holds  "the Makefile sets a cool-down of a day or more" test "$set_days" -ge 1
+# The floor is given empty here: the Makefile may have one, while an exception lasts.
+expect "npm is given the day that many days ago"       "$(days_ago "$set_days")" "$(cooldown COOLDOWN_FLOOR=)"
+fails  "  and never an earlier day, as the Makefile stands" test "$(cooldown)" \< "$(days_ago "$set_days")"
+expect "another number of days moves it"               "$(days_ago 30)" "$(cooldown COOLDOWN_DAYS=30)"
+expect "a floor later than that is the day instead"    "2999-01-01" "$(cooldown COOLDOWN_FLOOR=2999-01-01)"
+expect "a floor earlier than that changes nothing"     "$(days_ago "$set_days")" "$(cooldown COOLDOWN_FLOOR=2000-01-01)"
+fails  "a number of days that is no number stops make" quiet cooldown COOLDOWN_DAYS=week
+fi
+
 if has tools/fetch-release; then
 section "fetch-release"
 REL=$TMP/releases/acme/tool/releases/download/v1.2.3; mkdir -p "$REL" "$TMP/tool-src"

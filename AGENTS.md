@@ -22,6 +22,10 @@ through `CLAUDE.md`, Codex reads it directly.
   for an existing helper before writing one. `make check-fast` runs the gates whose analyzers are installed, and
   CI runs them all. A suppression comment, `# noqa` for one, needs the owner's approval in
   `.gates/suppressions-approved`.
+- **Upgrades.** A tool, a package or an action moves to a release that is at least seven days old, not to the
+  newest. `COOLDOWN_DAYS` in the `Makefile` is the number: npm obeys it by itself, Dependabot has the same
+  number for the actions, and for the Python tools, Syft and Grype look at the release date first. The one
+  exception is a release that fixes a vulnerability: take it at once, and name the advisory in the pull request.
 - **Specs.** Work that needs one has `specs/<id>/spec.md` with numbered acceptance criteria. The tests in
   `tests/acceptance/` are the oracle for a spec: they merge first, in a pull request of their own, and the
   implementation does not change them. The three jobs have a role each: `test-author`, `implementer` and

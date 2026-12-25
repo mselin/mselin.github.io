@@ -5,6 +5,10 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    # A release is proposed once it is a week old, as COOLDOWN_DAYS in the Makefile says for the
+    # tools. Dependabot does not hold a security update back.
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]

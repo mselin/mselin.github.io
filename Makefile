@@ -15,11 +15,29 @@
 #   make check-deps            what the checks install and the workflows use, listed by Syft and
 #                              matched against known vulnerabilities by Grype
 #   make deps-tools            install Syft and Grype, as CI does
+#   make cooldown-date         the day from which a release is too new for npm to take
+
+# The cool-down: a release is taken into use once it is this many days old ("Upgrades" in
+# AGENTS.md). npm and npx read the day from their environment and resolve nothing released on it
+# or later, neither a tool named below nor a package it depends on. For the others the number is
+# an agreement: the Python tools, Syft and Grype are named by exact version.
+COOLDOWN_DAYS := 7
+# For a fix of a vulnerability that cannot wait: the day after its release. npm then takes what
+# was released before that day, and the cool-down moves on by itself once it has passed it.
+COOLDOWN_FLOOR :=
+export npm_config_before := $(shell python3 -c 'import datetime as d, sys; \
+	today = d.datetime.now(d.timezone.utc).date(); \
+	print(max(str(today - d.timedelta(days=int(sys.argv[1]))), sys.argv[2]))' \
+	'$(COOLDOWN_DAYS)' '$(COOLDOWN_FLOOR)')
+# Without a day npm would take the newest of everything, and say nothing.
+ifeq ($(npm_config_before),)
+$(error COOLDOWN_DAYS and COOLDOWN_FLOOR in the Makefile do not make a day)
+endif
 
 HTML_VALIDATE := html-validate@11.21.1
 PLAYWRIGHT := playwright@1.63.0
 PAGE_TESTS := tests/acceptance/pages
-NPM_ANALYZERS := jscpd@5.4.4 fallow@4.0.1 eslint@10.17.0
+NPM_ANALYZERS := jscpd@5.4.4 fallow@3.59.0 eslint@10.17.0
 PY_ANALYZERS := ruff==0.16.9 vulture==2.16
 # Syft and Grype: the version, and the SHA-256 of its linux_amd64 archive on GitHub.
 SYFT := 1.58.0 8bf6b1b9f1cd0b9eaca595f8f4b45f5d2815850a5b0f78d31fac0023772d24e8
@@ -32,8 +50,8 @@ SHELL_SCRIPTS := tools/hooks/guard-paths.sh tools/hooks/lib.sh tools/hooks/lint-
 	tools/blast-radius tools/deps-scan tools/fetch-release tools/hotspots tools/lint-file \
 	tools/oracle-guard-ci tools/path-guard-ci tools/test-kit tools/ticket docs/agentic-coding/apply
 
-.PHONY: check-deps check-fast check-full check-html check-kit check-pages check-shell deps-tools \
-	gates-tools lint-file pages-tools test
+.PHONY: check-deps check-fast check-full check-html check-kit check-pages check-shell cooldown-date \
+	deps-tools gates-tools lint-file pages-tools test
 
 test:
 	python3 -m unittest discover -s .github/scripts
@@ -97,6 +115,10 @@ check-deps:
 deps-tools:
 	tools/fetch-release anchore/syft $(SYFT) $(DEPS_BIN)
 	tools/fetch-release anchore/grype $(GRYPE) $(DEPS_BIN)
+
+# Read from the environment, as npm reads it.
+cooldown-date:
+	@echo "$$npm_config_before"
 
 # FILE comes from the environment, where make puts it, and not through make's own expansion.
 lint-file:
