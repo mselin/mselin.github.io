@@ -68,7 +68,7 @@ check-full: check-fast check-html check-shell check-kit check-pages gates-all
 gates-tools:
 	pipx install ruff==0.16.9
 	pipx install vulture==2.16
-	npm install --global jscpd@5.4.4 fallow@4.0.1 eslint@9.39.5
+	npm install --global jscpd@5.4.4 fallow@4.0.1 eslint@10.17.0
 
 # FILE comes from the environment, where make puts it, and not through make's own expansion.
 lint-file:

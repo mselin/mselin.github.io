@@ -104,7 +104,7 @@ The fitted files are at the root of [that repository](https://github.com/mselin/
   duplication gate fails on the kit's own `tools/gates/run`.
 - **The gates on web pages.** The pages there have no build and no `package.json`. Fallow takes each
   `index.html` for an entry, once `.gates/fallow.json` names them, and follows the scripts it loads. ESLint
-  runs through `GATE_DEAD_CMD` for what Fallow leaves: a name that nothing uses inside a module. ESLint 9 has
+  runs through `GATE_DEAD_CMD` for what Fallow leaves: a name that nothing uses inside a module. ESLint has
   no output of one finding to a line, so `.gates/` holds a small formatter for it.
 - **Ask rules.** All of `.github/` was too wide, because ordinary scripts live there. The rules name the
   workflows, Dependabot's settings and the one script that is a check. `AGENTS.md`, `CLAUDE.md` and
