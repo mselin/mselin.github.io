@@ -39,6 +39,9 @@ check() {
       if [[ $rel == tests/acceptance/* || $rel == specs/* ]]; then
         deny "$rel is read-only for the implementer. If the test or spec is wrong, stop and say why."
       fi
+      if [[ $rel == .gates/* ]]; then
+        deny "$rel is gate configuration. If a gate is wrong, stop and say why."
+      fi
       ;;
     reviewer)
       deny "the reviewer is read-only"

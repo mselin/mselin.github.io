@@ -2,7 +2,7 @@
 
 Compiled 25 Dec 2026. Companion to the reading note `agentic-coding/01-seven-iron-rules.md`, which lives in the Analysis project, where this note was first written. It implements that note's conclusions, which differ from the video in places: unit tests stay, the test author's output is a read-only oracle, the fix loop is bounded, guardrail changes need a human, and back-propagation has a removal step.
 
-**Status.** Claude Code behaviour is taken from its docs as fetched on 25 Dec 2026. The shell scripts were run against simulated hook payloads, temporary git repositories and stub `claude` and `codex` binaries: 102 checks pass and shellcheck is clean. The Codex permission profiles were also run in the real sandbox of Codex CLI 0.180.0. No Claude Code or Codex session has run, so treat the settings, hook wiring and agent files as checked against the docs, not tested. *(from memory)* marks tool names that were not re-checked.
+**Status.** Claude Code behaviour is taken from its docs as fetched on 25 Dec 2026. The shell scripts were run against simulated hook payloads, temporary git repositories and stub `claude` and `codex` binaries: 206 checks pass and shellcheck is clean. The Codex permission profiles were also run in the real sandbox of Codex CLI 0.180.0. No Claude Code or Codex session has run, so treat the settings, hook wiring and agent files as checked against the docs, not tested. *(from memory)* marks tool names that were not re-checked. The duplication, complexity and dead-code gates added on 25 Dec 2026 have their own note, `claude/agentic-coding-gates.md`, which also says what was and was not tested for them.
 
 ## Fit with devcontainer-speckit
 
@@ -86,7 +86,7 @@ Added 25 Dec 2026. The kit runs under OpenAI Codex as well as Claude Code. Check
 | Bound on a stage | `--max-turns` | `timeout`; Codex has no turn-limit flag |
 | Guardrail paths | Ask rules | Read-only in the implementer profile |
 
-**The profiles are the strongest piece in the kit.** Tested in the real sandbox: under `implementer`, writes to `tests/acceptance/`, `specs/`, `tools/`, `Makefile`, `.claude/`, `.codex/` and `.git/` are refused, including through `cp`, `rm` and a Python script, while `src/` and `tests/unit/` stay writable. Under `test-author` only `tests/` and the temp directories are writable. That closes the shell gap the Claude Code hooks leave open. It also means Codex cannot commit, so `tools/ticket` writes the commits as before.
+**The profiles are the strongest piece in the kit.** Tested in the real sandbox: under `implementer`, writes to `tests/acceptance/`, `specs/`, `tools/`, `Makefile`, `.claude/`, `.codex/`, `.gates/` and `.git/` are refused, including through `cp`, `rm` and a Python script, while `src/` and `tests/unit/` stay writable. Under `test-author` only `tests/` and the temp directories are writable. That closes the shell gap the Claude Code hooks leave open. It also means Codex cannot commit, so `tools/ticket` writes the commits as before.
 
 **Mixed vendors.** `TEST_AUTHOR_CLI=codex IMPLEMENTER_CLI=claude tools/ticket <id>` puts the test author and the implementer on models from different families, which is the independence the reading note asks for.
 
@@ -120,6 +120,7 @@ extends = ":workspace"
 "tests/acceptance" = "read"
 "specs" = "read"
 "tools" = "read"
+".gates" = "read"
 "Makefile" = "read"
 ".claude" = "read"
 ".forgejo" = "read"
@@ -191,13 +192,14 @@ Not verified: no Codex session ran, because the test environment had no login. U
 | Rules as checks, not prose | `PostToolUse` lint hook; `Stop` hook running `make check-fast`; an `AGENTS.md` of a few lines | Required CI check |
 | Judgment rules where they are relevant | `.claude/rules/*.md` with `paths:` | None; this is the advisory tier |
 | Isolated test author, read-only oracle | Subagents; `PreToolUse` path guard keyed on `agent_type` | Local: tamper check in `tools/ticket`, `Role:` trailer check in CI. Cloud: `tools/oracle-guard-ci` |
-| Guardrail changes need a human | Ask rules on `.claude/`, `.forgejo/`, `.github/`, `tools/`, `Makefile` | Forge protection on the same paths |
+| Guardrail changes need a human | Ask rules on `.claude/`, `.gates/`, `.forgejo/`, `.github/`, `tools/`, `Makefile` | Forge protection on the same paths |
 | Bounded fix loop | Counter in the `Stop` hook; `maxTurns`; `--max-turns` | `tools/ticket` exits 2 and says to revise the spec |
 | Short sessions with artifacts | One `claude -p --agent` run per stage; the artifacts are the spec, the tests commit and the diff | Stage order lives in the script |
 | Model by difficulty, review by risk | `model` and `effort` in agent frontmatter; `model` can be overridden per invocation | `tools/blast-radius` sets the review requirement |
 | Verification layers | Fast checks in hooks | Full checks in CI: end-to-end, mutation on changed packages, architecture tests |
 | Held-out tests | Not in the workspace at all | Separate checkout in CI |
 | Back-propagation with removal | `/retro` skill, manual only | Its output touches ask-rule paths, so a human applies it |
+| No duplicated, dead or over-complex code | `gates` in `check-fast`, so the `Stop` hook returns the finding with both locations | `tools/gates/run all` in CI; suppression comments need a human-approved entry |
 | Names and comments | Linters for what is checkable; path-scoped rule for the rest | CI |
 
 ## Layout
@@ -217,6 +219,7 @@ Makefile                      check-fast, check-full, lint-file FILE=..., test
 .codex/
   config.toml                 Codex: one permission profile per role
   hooks.json                  Codex: the same three hooks
+.gates/                       gate limits, helper directories, approved suppressions
 tools/
   hooks/lib.sh                role, project root and edited paths for either tool
   hooks/guard-paths.sh        PreToolUse: role-based path guard
@@ -227,6 +230,9 @@ tools/
   path-guard-ci               CI check on Role: trailers (commits the script made)
   oracle-guard-ci             CI check for split pull requests (commits an agent made)
   blast-radius                low | medium | high
+  gates/run                   duplication, complexity, dead code, suppression lock, helper paths
+  gates/introduced            fails on findings the change adds, for any line-oriented analyzer
+  hotspots                    files ranked by fix commits, for /retro
   reach                       optional, per stack: counts transitive dependents
 specs/<id>/spec.md
 tests/acceptance/             the oracle; read-only for the implementer
@@ -252,6 +258,7 @@ Ask rules, not deny rules, on the guardrail paths: an interactive session prompt
     "ask": [
       "Edit(/.claude/**)",
       "Edit(/.codex/**)",
+      "Edit(/.gates/**)",
       "Edit(/.forgejo/**)",
       "Edit(/.github/**)",
       "Edit(/tools/**)",
@@ -401,6 +408,9 @@ check() {
       if [[ $rel == tests/acceptance/* || $rel == specs/* ]]; then
         deny "$rel is read-only for the implementer. If the test or spec is wrong, stop and say why."
       fi
+      if [[ $rel == .gates/* ]]; then
+        deny "$rel is gate configuration. If a gate is wrong, stop and say why."
+      fi
       ;;
     reviewer)
       deny "the reviewer is read-only"
@@ -547,6 +557,7 @@ You implement one spec. Input: the path to `specs/<id>/spec.md`.
 - Done means `make check-fast` passes. The Stop hook runs it for you.
 - `tests/acceptance/` and `specs/` are read-only for you. If a test or the spec looks wrong, stop and say which and why.
 - Add unit tests beside the code for logic the acceptance tests do not pin down.
+- Before writing a helper, search for an existing one and call it. `check-fast` fails duplicated code, unused code and functions over the complexity limit: fix the cause. Do not add a suppression comment; if a gate is wrong, stop and say why.
 - Make the smallest change that satisfies the spec. Do not add endpoints, modules or dependencies the spec does not call for; propose them instead.
 ```
 
@@ -583,6 +594,7 @@ You review one change against its spec. Inputs: `specs/<id>/spec.md` and the dif
 
 - Checks: `make check-fast` (seconds: types, lint, unit tests) and `make check-full` (CI: end-to-end, mutation, architecture).
 - Specs live in `specs/<id>/spec.md`. The tests in `tests/acceptance/` are the oracle for a spec.
+- Gates (in `check-fast`): a change may not add duplicated code, unused code or a function over the complexity limit. Search for an existing helper before writing one; helpers live in the directories listed in `.gates/helper-dirs`. A suppression comment needs a human's approval.
 - Decisions live in `docs/adr/`.
 - Before editing under `src/`, read `.claude/rules/source-style.md`; before editing under `tests/`, read `.claude/rules/tests.md`. Claude Code loads these by itself; other agents follow this line.
 ```
@@ -602,6 +614,7 @@ paths:
 Judgment rules only. Anything a linter can check lives in the linter.
 
 - Names: descriptiveness proportional to scope. Exported and module-level names are distinctive enough to search for. Short locals are fine.
+- One home per kind of helper: the directories in `.gates/helper-dirs`. Search there before writing a new one.
 - Type and model files: a header comment saying what the type represents, its invariants and its units.
 - A function over the complexity threshold gets a header comment giving the approach and why, or gets split.
 - No comment that restates code. A comment says why: an invariant, a rejected alternative, an external constraint with a link.
@@ -735,7 +748,7 @@ for commit in $(git rev-list --reverse "$range"); do
   role=$(git show -s --format='%(trailers:key=Role,valueonly)' "$commit" | head -n 1 | tr -d '[:space:]')
   files=$(git diff-tree --no-commit-id --name-only -r "$commit")
   case "$role" in
-    implementer) bad=$(grep -E '^(tests/acceptance/|specs/)' <<<"$files" || true) ;;
+    implementer) bad=$(grep -E '^(tests/acceptance/|specs/|\.gates/)' <<<"$files" || true) ;;
     test-author) bad=$(grep -Ev '^tests/' <<<"$files" || true) ;;
     *)           bad="" ;;
   esac
@@ -811,10 +824,15 @@ A CI job runs these on every pull request, with the guard that matches the targe
 tools/path-guard-ci   "origin/$BASE..HEAD"    # local pipeline: a commit range
 tools/oracle-guard-ci "origin/$BASE...HEAD"   # cloud sessions: diff from the merge base
 tools/blast-radius    "origin/$BASE...HEAD"   # high means a human approval is required
+GATE_BASE=$(git merge-base "origin/$BASE" HEAD) tools/gates/run all
 make check-full
 ```
 
 No workflow file is given here. It should be fitted to the forge's existing configuration, and action versions should be checked at that point. The held-out acceptance suite belongs in this job from a separate checkout; a `Read` deny rule would not keep it from an agent with a shell.
+
+## Gates
+
+Added 25 Dec 2026. `tools/gates/run` fails a change that adds duplicated code, unused code or a function over the complexity limit, a suppression comment no human approved, or a helper file outside the agreed directories. It judges only what the change introduces. Design, files, per-stack settings, test results and limits are in `claude/agentic-coding-gates.md`. Wire it in with `include tools/gates/gates.mk` and `check-fast: ... gates`.
 
 ## Back-propagation
 
@@ -832,6 +850,10 @@ disable-model-invocation: true
 Recent history:
 
 !`git log --oneline -20`
+
+Where fixes cluster:
+
+!`tools/hotspots "3 months ago" 10`
 
 For each bug, review finding or repeated correction on this branch, propose exactly one guard. Take the first form that fits:
 
@@ -859,6 +881,8 @@ All *(from memory)*; check names and current versions before adopting.
 | Architecture rules | `depguard` | dependency-cruiser | NetArchTest | import-linter |
 | `tools/reach` | reverse of `go list -deps` | dependency-cruiser or madge | project reference graph | import graph via grimp |
 
+The complexity row is now a gate with settings that were run for Python, Go and TypeScript: see `claude/agentic-coding-gates.md`.
+
 A linter can require that a doc comment exists on a type and that a complex function is flagged. It cannot check that the comment is true, which is why usage examples should be executable.
 
 ## Limits
@@ -866,6 +890,7 @@ A linter can require that a doc comment exists on a type and that a complex func
 - **The shell is the gap under Claude Code.** Under Codex the permission profiles close it. An agent can change the oracle with a shell command or script, past both the `Edit` rules and the path guard. In a `-p` run, commands outside the allow list are refused, which narrows this, but `acceptEdits` auto-accepts `mv` and `cp` inside the working directory. The tamper check in `tools/ticket` and the trailer check in CI are the real gate; the hook is fast feedback. Claude Code's sandbox adds OS-level limits on shell commands, though the docs say it is not a security boundary.
 - **An installed mod can override a hook.** Per the docs, in a setup without managed settings a mod can approve a call that a `PreToolUse` hook blocked.
 - **Trailers can be forged** by anyone who can commit. The ask rule on `git commit` in the pipeline's settings keeps its agents from committing. Where an agent does commit, use `tools/oracle-guard-ci`.
+- **The gates have their own limits,** listed in `claude/agentic-coding-gates.md`. The main one: a helper rewritten from scratch is not a clone, and no deterministic gate catches it.
 - **The oracle paths are written into several scripts** (`guard-paths.sh`, `ticket`, `path-guard-ci`, `oracle-guard-ci`) and into `.codex/config.toml`. Keep them in sync, or move them into one file the scripts read.
 - **Symlinks** into `tests/acceptance` would pass the path guard. The diff-based checks still catch the change.
 - **Frontmatter hooks need workspace trust**, and hooks in agent files are ignored for plugin subagents. The hooks here are in `settings.json` for that reason.

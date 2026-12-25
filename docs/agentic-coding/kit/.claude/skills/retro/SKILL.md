@@ -8,6 +8,10 @@ Recent history:
 
 !`git log --oneline -20`
 
+Where fixes cluster:
+
+!`tools/hotspots "3 months ago" 10`
+
 For each bug, review finding or repeated correction on this branch, propose exactly one guard. Take the first form that fits:
 
 1. a linter or type rule

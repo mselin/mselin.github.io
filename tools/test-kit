@@ -41,7 +41,8 @@ newrepo() { # dir: an empty repository on branch main, with an identity for comm
 
 SCRIPTS=()
 for s in "$KIT"/tools/hooks/*.sh "$KIT"/tools/ticket "$KIT"/tools/path-guard-ci "$KIT"/tools/oracle-guard-ci \
-         "$KIT"/tools/blast-radius "$KIT"/tools/lint-file "$KIT"/tools/test-kit; do
+         "$KIT"/tools/blast-radius "$KIT"/tools/lint-file "$KIT"/tools/test-kit "$KIT"/tools/hotspots \
+         "$KIT"/tools/gates/run "$KIT"/tools/gates/introduced "$KIT"/docs/agentic-coding/apply; do
   [ -f "$s" ] && SCRIPTS+=("$s")
 done
 
@@ -363,6 +364,7 @@ radius() { # path -> the label for a change to that path alone
   tools/blast-radius "main...HEAD"
 }
 HIGH=(AGENTS.md .claude/settings.json tools/blast-radius Makefile .github/workflows/ci.yml .blast-radius-critical)
+has .gates && HIGH+=(.gates/gates.conf .gates/suppressions-approved)
 # A repository with the oracle guard has an oracle, and the owner merges a change to it.
 has tools/oracle-guard-ci && HIGH+=(specs/1/spec.md tests/acceptance/test_1.py)
 for p in "${HIGH[@]}"; do
@@ -371,6 +373,333 @@ done
 for p in README.md docs/notes.md tests/unit/test_1.py; do
   expect "here: $p is low" low "$(radius "$p")"
 done
+
+if has tools/gates/run; then
+GT=$TMP/gates; mkdir -p "$GT"
+export GATE_CACHE=$GT/cache
+have() { command -v "$1" >/dev/null 2>&1; }
+# The fixtures keep their code in src/, whatever this repository's .gates/gates.conf says: they
+# get this repository's gate scripts and analyzer settings, and a gates.conf of their own.
+gate_fixture() { # stack: in the current repository
+  mkdir -p tools .gates && cp -R "$KIT/tools/gates" tools/
+  cp "$KIT/.gates/jscpd.json" "$KIT/.gates/suppressions-approved" .gates/
+  if has .gates/vulture.toml; then cp "$KIT/.gates/vulture.toml" .gates/; fi
+  printf 'GATE_STACKS="%s"\nGATE_SRC="src"\nGATE_FAST="dup complexity dead suppressions helpers"\n' "$1" > .gates/gates.conf
+  printf 'src/util/\ntests/support/\n' > .gates/helper-dirs
+}
+mkrepo() { newrepo "$GT/$1" && gate_fixture "$2"; } # name stack
+commit() { git add -A && git commit -qm "${1:-change}"; }
+gate() { tools/gates/run "$@" >"$GT/out" 2>&1; echo $?; }
+said() { if grep -q -- "$1" "$GT/out"; then echo yes; else echo no; fi; }
+
+py_fixture() {
+  mkdir -p src/util src/orders tests
+  cat > src/util/text.py <<'PY'
+def slugify_title(title: str, max_length: int = 60) -> str:
+    cleaned = []
+    for ch in title.strip().lower():
+        if ch.isalnum():
+            cleaned.append(ch)
+        elif ch in (" ", "-", "_"):
+            if cleaned and cleaned[-1] != "-":
+                cleaned.append("-")
+    slug = "".join(cleaned).strip("-")
+    if len(slug) > max_length:
+        slug = slug[:max_length].rstrip("-")
+    return slug
+
+
+def parse_money(text: str) -> int:
+    text = text.strip().replace(" ", "")
+    negative = text.startswith("-")
+    if negative:
+        text = text[1:]
+    whole, _, frac = text.partition(".")
+    frac = (frac + "00")[:2]
+    cents = int(whole or "0") * 100 + int(frac)
+    return -cents if negative else cents
+PY
+  cat > src/orders/service.py <<'PY'
+from src.util.text import parse_money, slugify_title
+
+
+def order_slug(name: str) -> str:
+    return slugify_title(name)
+
+
+def order_total(lines: list[str]) -> int:
+    return sum(parse_money(line) for line in lines)
+PY
+  cat > tests/test_service.py <<'PY'
+from src.orders.service import order_slug, order_total
+
+
+def test_order():
+    assert order_slug("A b") == "a-b"
+    assert order_total(["1.50"]) == 150
+PY
+}
+pasted_copy() { sed -n '1,12p' src/util/text.py | sed 's/slugify_title/make_label_slug/' > "$1"; }
+renamed_copy() {
+  cat > "$1" <<'PY'
+def to_cents(raw: str) -> int:
+    raw = raw.strip().replace(" ", "")
+    is_neg = raw.startswith("-")
+    if is_neg:
+        raw = raw[1:]
+    units, _, decimals = raw.partition(".")
+    decimals = (decimals + "00")[:2]
+    total = int(units or "0") * 100 + int(decimals)
+    return -total if is_neg else total
+PY
+}
+
+section "gates: static"
+holds "bash -n gates/lib.sh" bash -n "$KIT/tools/gates/lib.sh"
+holds "gates.conf is valid shell" bash -n "$KIT/.gates/gates.conf"
+holds "the duplication settings parse" jq empty "$KIT/.gates/jscpd.json"
+if has .gates/vulture.toml; then
+  holds "the vulture settings parse" python3 -c "import tomllib,sys; assert tomllib.load(open(sys.argv[1],'rb'))['tool']['vulture']" "$KIT/.gates/vulture.toml"
+fi
+holds "gate settings are behind an ask rule" quiet jq -e '.permissions.ask | index("Edit(/.gates/**)")' "$KIT/.claude/settings.json"
+holds "gate settings are in .blast-radius-critical" grep -qxF '^\.gates/' "$KIT/.blast-radius-critical"
+if has .codex/config.toml; then
+  holds "gate settings are read-only for the Codex implementer" python3 -c "import tomllib,sys; d=tomllib.load(open(sys.argv[1],'rb')); assert d['permissions']['implementer']['filesystem'][':workspace_roots']['.gates']=='read'" "$KIT/.codex/config.toml"
+fi
+if has tools/hooks/guard-paths.sh; then
+  expect "implementer blocked on gate settings (hook)" 2 "$(guard implementer "$ROOT/.gates/gates.conf")"
+fi
+
+section "gates: duplication (jscpd)"
+if have jscpd; then
+  mkrepo dup python && py_fixture && pasted_copy src/orders/old_copy.py && commit base
+  expect "nothing changed: passes"                     0 "$(gate dup)"
+  echo "# note" >> src/orders/service.py
+  expect "clone that was already there: passes"        0 "$(gate dup)"
+  pasted_copy src/orders/labels.py
+  expect "pasted copy: fails"                          1 "$(gate dup)"
+  expect "  names the new location"                    yes "$(said 'src/orders/labels.py')"
+  expect "  names the existing location"               yes "$(said 'src/util/text.py\|src/orders/old_copy.py')"
+  rm src/orders/labels.py; renamed_copy src/orders/amounts.py
+  expect "copy with every name changed: fails"         1 "$(gate dup)"
+  expect "  reported as renamed"                       yes "$(said 'renamed')"
+  rm src/orders/amounts.py; renamed_copy tests/test_amounts.py
+  expect "copy under tests/ (outside GATE_SRC): passes" 0 "$(gate dup)"
+  rm tests/test_amounts.py; renamed_copy src/orders/amounts.py; commit "agent change"
+  expect "committed change, clean tree: fails against the parent" 1 "$(gate dup)"
+  expect "GATE_BASE at the change itself: passes"      0 "$(GATE_BASE=HEAD gate dup)"
+  expect "GATE_BASE two commits back: fails"           1 "$(GATE_BASE=HEAD~1 gate dup)"
+  expect "GATE_BASE that is not a commit: error"       64 "$(GATE_BASE=nope gate dup)"
+  cat > src/orders/names.py <<'PY'
+import re
+
+
+def url_name(value: str, limit: int = 60) -> str:
+    lowered = value.strip().lower()
+    dashed = re.sub(r"[\s_-]+", "-", re.sub(r"[^a-z0-9\s_-]", "", lowered))
+    return dashed.strip("-")[:limit].rstrip("-")
+PY
+  expect "helper rewritten from scratch: NOT caught (known limit)" 0 "$(gate dup)"
+else
+  note "jscpd not installed: skipped"
+fi
+
+section "gates: complexity and dead code, Python (ruff, vulture)"
+if have ruff && have vulture && has .gates/vulture.toml; then
+  mkrepo py python && py_fixture
+  echo 'GATE_PY_MAX_COMPLEXITY=5' >> .gates/gates.conf
+  printf '\n\ndef old_unused():\n    return 1\n' >> src/orders/service.py
+  commit base
+  expect "nothing changed: passes"                     0 "$(gate complexity)"
+  sed -i '1i # moved down by one line' src/util/text.py
+  expect "function over the limit that only moved: passes" 0 "$(gate complexity)"
+  expect "unused function that was already there: passes" 0 "$(gate dead)"
+  sed -i 's/    slug = "".join(cleaned).strip("-")/    if not cleaned:\n        return "untitled"\n    slug = "".join(cleaned).strip("-")/' src/util/text.py
+  expect "function over the limit that grew: fails"    1 "$(gate complexity)"
+  expect "  names the function"                        yes "$(said 'slugify_title')"
+  git checkout -q src
+  cat > src/orders/rules.py <<'PY'
+def classify(v, mode):
+    if v < 0:
+        if mode == "strict":
+            return "error"
+        elif mode == "lenient":
+            return "warn"
+        return "neg"
+    for i in range(v):
+        if i % 2 == 0 and mode:
+            return "even"
+    return "other"
+PY
+  expect "new function over the limit: fails"          1 "$(gate complexity)"
+  expect "new function nobody calls: fails"            1 "$(gate dead)"
+  expect "  names it"                                  yes "$(said "classify")"
+  expect "  does not name the old one"                 no "$(said "old_unused")"
+  printf '[tool.vulture]\nignore_names = ["classify"]\n\n[tool.ruff.lint]\nignore = ["C901"]\n' > pyproject.toml
+  expect "pyproject.toml that ignores the rule: complexity still fails" 1 "$(gate complexity)"
+  expect "pyproject.toml that ignores the name: dead still fails" 1 "$(gate dead)"
+  rm pyproject.toml src/orders/rules.py
+  sed -i 's/    return sum(parse_money(line) for line in lines)/    return len(lines)/' src/orders/service.py
+  expect "removed call leaves a function unused in an untouched file: fails" 1 "$(gate dead)"
+  expect "  names the untouched file"                  yes "$(said "src/util/text.py.*parse_money")"
+  git checkout -q src
+  sed -i 's/^GATE_PY_MAX_COMPLEXITY=5/GATE_PY_MAX_COMPLEXITY=3/' .gates/gates.conf
+  expect "tightened limit, old code over it: passes (same rules on both sides)" 0 "$(gate complexity)"
+  git checkout -q .gates
+  printf 'GATE_STACKS=""\nGATE_DEAD_CMD="no-such-analyzer src"\n' >> .gates/gates.conf
+  expect "analyzer not installed: fails closed"        1 "$(gate dead)"
+  expect "  says which one"                            yes "$(said "no-such-analyzer not found")"
+else
+  note "ruff or vulture not installed: skipped"
+fi
+
+section "gates: suppression lock"
+mkrepo sup "" && py_fixture && commit base
+expect "no new suppression: passes"                    0 "$(gate suppressions)"
+sed -i 's/^def order_total(lines: list\[str\]) -> int:/def order_total(lines: list[str]) -> int:  # noqa: C901/' src/orders/service.py
+expect "new # noqa: fails"                             1 "$(gate suppressions)"
+expect "  shows path and line"                         yes "$(said 'src/orders/service.py:8: def order_total')"
+echo 'src/orders/service.py: def order_total(lines: list[str]) -> int:  # noqa: C901' >> .gates/suppressions-approved
+expect "the same line approved by a human: passes"     0 "$(gate suppressions)"
+git checkout -q . && printf '    # jscpd:ignore-start\n' >> src/util/text.py
+expect "jscpd:ignore-start: fails"                     1 "$(gate suppressions)"
+git checkout -q . && printf '//nolint:gocognit\nfunc f() {}\n' > src/f.go
+expect "//nolint in a new file: fails"                 1 "$(gate suppressions)"
+rm src/f.go && printf '#pragma warning disable CA1502\n' > src/A.cs
+expect "#pragma warning disable: fails"                1 "$(gate suppressions)"
+# shellcheck disable=SC2016  # Markdown code marks, not a command
+rm src/A.cs && printf 'Use `# noqa` sparingly.\n' > NOTES.md
+expect "marker in a Markdown file: passes"             0 "$(gate suppressions)"
+rm NOTES.md && printf 'x = 1  # gate-off\n' > src/x.py && printf '# project markers\ngate-off\n' > .gates/suppression-markers
+expect "project marker list: fails on its marker"      1 "$(gate suppressions)"
+
+section "gates: helper paths"
+mkrepo help "" && py_fixture && commit base
+printf 'def a():\n    return 1\n' > src/orders/string_utils.py
+expect "new *utils* file outside the helper directories: fails" 1 "$(gate helpers)"
+expect "  lists the allowed directories"               yes "$(said 'src/util/ tests/support/')"
+mv src/orders/string_utils.py src/util/more_helpers.py
+expect "new helper file inside src/util/: passes"      0 "$(gate helpers)"
+rm src/util/more_helpers.py; mkdir -p src/Orders && printf 'class OrderHelper {}\n' > src/Orders/OrderHelper.cs
+expect "CamelCase OrderHelper.cs elsewhere: fails"     1 "$(gate helpers)"
+rm -r src/Orders; printf 'def b():\n    return 2\n' > src/orders/pricing.py
+expect "ordinary new file: passes"                     0 "$(gate helpers)"
+rm .gates/helper-dirs
+expect "no helper-dirs file: skipped, passes"          0 "$(gate helpers)"
+expect "  and says so"                                 yes "$(said 'helper-dirs not found')"
+
+section "gates: runner"
+if have jscpd && have ruff && have vulture && has .gates/vulture.toml; then
+  mkrepo runner python && py_fixture && commit base
+  expect "fast on a clean change: passes"              0 "$(gate fast)"
+  renamed_copy src/orders/amounts.py
+  expect "all: fails"                                  1 "$(gate all)"
+  expect "  summary names the failed gates"            yes "$(said '^gates failed: dup dead$')"
+  sed -i 's/^GATE_FAST=.*/GATE_FAST="suppressions helpers"/' .gates/gates.conf
+  expect "fast runs only the gates in GATE_FAST"       0 "$(gate fast)"
+  sed -i 's/^GATE_FAST=.*/GATE_FAST="dup nope"/' .gates/gates.conf
+  expect "unknown gate name in GATE_FAST: fails"       1 "$(gate fast)"
+  expect "unknown subcommand: usage error"             64 "$(gate frobnicate)"
+  git checkout -q .gates
+  printf '\n\ndef parse_money(text):\n    return 0\n' >> src/orders/amounts.py
+  expect "report: always exits 0"                      0 "$(gate report)"
+  expect "  lists a new function"                      yes "$(said 'to_cents  *src/orders/amounts.py:1')"
+  expect "  points at an existing function of the same name" yes "$(said 'parse_money .*same name at: src/util/text.py:15')"
+  # Through the Makefile and the Stop hook, as an agent meets it.
+  printf 'include tools/gates/gates.mk\ncheck-fast: gates\n' > Makefile
+  mkdir -p tools/hooks && cp "$KIT"/tools/hooks/*.sh tools/hooks/
+  payload=$(jq -n --arg c "$PWD" '{cwd:$c, session_id:"gates-test", hook_event_name:"Stop"}')
+  CLAUDE_PROJECT_DIR=$PWD tools/hooks/stop-check.sh <<<"$payload" >"$GT/out" 2>&1
+  expect "Stop hook blocks on a gate failure"          2 $?
+  holds "  and hands the agent the new clone's location" grep -q 'src/orders/amounts.py \[' "$GT/out"
+  holds "  and the location of the code it copies"     grep -q 'src/util/text.py \[' "$GT/out"
+else
+  note "jscpd, ruff or vulture not installed: skipped"
+fi
+
+section "gates: this repository's settings"
+# The fast run takes the gates whose analyzer is installed. The full run fails one that has none.
+newrepo "$GT/live"; mkdir -p tools && cp -R "$KIT/tools/gates" tools/ && cp -R "$KIT/.gates" .
+for dir in $(bash -c '. "$1" && echo "$GATE_SRC $GATE_PY_DEAD_PATHS"' _ "$KIT/.gates/gates.conf"); do
+  mkdir -p "$dir" && printf 'def main():\n    return 1\n\n\nmain()\n' > "$dir/a.py"
+done
+commit base
+for dir in $(bash -c '. "$1" && echo "$GATE_SRC"' _ "$KIT/.gates/gates.conf"); do echo "# touched" >> "$dir/a.py"; done
+expect "a harmless change passes the fast run, with whatever is installed" 0 "$(gate fast)"
+bare=""
+IFS=: read -r -a path_dirs <<<"$PATH"
+for dir in "${path_dirs[@]}"; do
+  if [ -x "$dir/jscpd" ] || [ -x "$dir/ruff" ] || [ -x "$dir/vulture" ]; then continue; fi
+  bare+="${bare:+:}$dir"
+done
+if PATH=$bare command -v git >/dev/null 2>&1 && PATH=$bare command -v awk >/dev/null 2>&1; then
+  expect "no analyzer installed: the fast run still passes" 0 "$(PATH=$bare gate fast)"
+  expect "no analyzer installed: the full run fails"   1 "$(PATH=$bare gate all)"
+  expect "  and says what is missing"                  yes "$(said 'not found')"
+else
+  note "an analyzer shares its directory with git: skipped"
+fi
+
+if has tools/path-guard-ci; then
+section "gates: CI role check"
+mkrepo ci "" && py_fixture && commit base
+echo '# looser' >> .gates/gates.conf && git add -A && git commit -qm "loosen" --trailer "Role: implementer"
+fails "implementer commit that edits .gates/: rejected" quiet "$KIT/tools/path-guard-ci" HEAD~1..HEAD
+echo '# human' >> .gates/gates.conf && commit "human edit"
+holds "human commit that edits .gates/: accepted" quiet "$KIT/tools/path-guard-ci" HEAD~1..HEAD
+fi
+cd "$KIT" || exit 1
+fi
+
+if has tools/hotspots; then
+section "hotspots"
+newrepo "$TMP/hot" && mkdir -p src && echo 1 > src/a && echo 1 > src/b && echo 1 > src/gone && git add -A && git commit -qm "feat: start"
+echo 2 > src/a && git add -A && git commit -qm "fix: a breaks on empty input"
+echo 3 > src/a && echo 2 > src/b && git add -A && git commit -qm "Fix a again"
+echo 3 > src/b && git add -A && git commit -qm "feat: b grows"
+git rm -q src/gone && git commit -qm "fix: drop gone"
+"$KIT/tools/hotspots" "1 year ago" 5 > "$TMP/hot.out" 2>&1; expect "hotspots runs" 0 $?
+expect "file with the most fix commits is first"   "2 3 src/a" "$(sed -n '2p' "$TMP/hot.out" | tr '\t' ' ')"
+expect "then by fix commits, then by changes"      "1 3 src/b" "$(sed -n '3p' "$TMP/hot.out" | tr '\t' ' ')"
+fails "deleted files are left out" grep -q 'src/gone' "$TMP/hot.out"
+cd "$KIT" || exit 1
+fi
+
+if has docs/agentic-coding/apply; then
+section "apply: the package into another project"
+AP=$KIT/docs/agentic-coding
+A=$TMP/apply; newrepo "$A"
+"$AP/apply" --dry-run "$A" >/dev/null 2>&1; expect "dry run: exit 0" 0 $?
+expect "dry run writes nothing" 0 "$(find "$A" -mindepth 1 -maxdepth 1 -not -name .git | wc -l | tr -d ' ')"
+"$AP/apply" "$A" >/dev/null 2>&1; expect "an empty project takes the whole kit" 0 $?
+holds "every file is there, as it came" diff -rq -x .git "$AP/kit" "$A"
+holds "a script keeps its mode" test -x "$A/tools/gates/run"
+fails "a settings file is not made a script" test -x "$A/.claude/settings.json"
+"$AP/apply" "$A" >"$TMP/apply.out" 2>&1; expect "a second run: exit 0" 0 $?
+holds "  and writes nothing" grep -q '^0 written' "$TMP/apply.out"
+echo mine >> "$A/AGENTS.md"
+"$AP/apply" "$A" >"$TMP/apply.out" 2>&1; expect "a file that differs is kept: exit 1" 1 $?
+holds "  it is named" grep -qx '  AGENTS.md' "$TMP/apply.out"
+holds "  and it is still the project's" grep -qx 'mine' "$A/AGENTS.md"
+"$AP/apply" --force "$A" >/dev/null 2>&1; expect "--force: exit 0" 0 $?
+holds "  and the kit's file is in" cmp -s "$AP/kit/AGENTS.md" "$A/AGENTS.md"
+rm "$A/tools/hotspots" && ln -s "$TMP/outside-the-project" "$A/tools/hotspots"
+"$AP/apply" --force "$A" >/dev/null 2>&1; expect "a symbolic link is never written through, even with --force" 1 $?
+fails "  nothing appeared where it points" test -e "$TMP/outside-the-project"
+F=$TMP/apply-fixes; newrepo "$F"
+"$AP/apply" --fixes "$F" >/dev/null 2>&1; expect "--fixes on an empty project: exit 0" 0 $?
+while IFS= read -r f; do
+  holds "--fixes: $f is the corrected one" cmp -s "$AP/fixes/$f" "$F/$f"
+  fails "  which differs from the kit's" cmp -s "$AP/kit/$f" "$F/$f"
+  if has "$f"; then holds "  and is the file that runs in this repository" cmp -s "$AP/fixes/$f" "$KIT/$f"; fi
+done < <(cd "$AP/fixes" && find . -type f | sed 's|^\./||' | LC_ALL=C sort)
+expect "--fixes adds a CLAUDE.md that imports AGENTS.md" "@AGENTS.md" "$(cat "$F/CLAUDE.md" 2>/dev/null)"
+holds "--fixes: the other files are the kit's" cmp -s "$AP/kit/tools/hooks/lib.sh" "$F/tools/hooks/lib.sh"
+"$AP/apply" >/dev/null 2>&1; expect "no project given: usage error" 64 $?
+"$AP/apply" "$TMP/no-such-directory" >/dev/null 2>&1; expect "a project that is not a directory: usage error" 64 $?
+"$AP/apply" --nope "$A" >/dev/null 2>&1; expect "an unknown option: usage error" 64 $?
+cd "$KIT" || exit 1
+fi
 
 if has tools/ticket; then
 section "tools/ticket with stub agents"
@@ -451,6 +780,21 @@ if command -v codex >/dev/null 2>&1; then
     expect "codex sandbox: test-author profile" "tests=written src=blocked spec=blocked dotgit=blocked readsrc=written " "$out"
     out=$(sb :read-only 'w src "echo x > src/a"; w tests "echo x > tests/unit/r"')
     expect "codex sandbox: reviewer (:read-only)" "src=blocked tests=blocked " "$out"
+    # The gates themselves, run by an agent inside the implementer sandbox (.git and .gates read-only).
+    if has tools/gates/run && have jscpd && have ruff && have vulture && has .gates/vulture.toml; then
+      newrepo "$X/gpy" && gate_fixture python && mkdir -p .codex && cp "$KIT/.codex/config.toml" .codex/
+      py_fixture && commit base
+      printf '[projects."%s"]\ntrust_level = "trusted"\n' "$X/gpy" >> "$X/home/config.toml"
+      gsb() { CODEX_HOME=$X/home codex sandbox -P implementer -C "$X/gpy" -- bash -c "$1" 2>/dev/null | tr '\n' ' '; }
+      # shellcheck disable=SC2016  # runs inside the sandbox
+      verdict='tools/gates/run all 2>&1 | grep "^gates failed"; echo rc=${PIPESTATUS[0]}'
+      echo "# touched" >> src/orders/service.py
+      expect "codex sandbox, python: harmless change passes the gates" "rc=0 " "$(gsb "$verdict")"
+      renamed_copy src/orders/amounts.py
+      expect "codex sandbox, python: renamed copy that nobody calls fails them" "gates failed: dup dead rc=1 " "$(gsb "$verdict")"
+      expect "codex sandbox: implementer cannot edit gate settings" "conf=blocked approved=blocked " "$(gsb 'w conf "echo x >> .gates/gates.conf"; w approved "echo x >> .gates/suppressions-approved"')"
+      cd "$X/repo" || exit 1
+    fi
     (cd "$X/repo" && CODEX_HOME=$X/home codex -c 'default_permissions="implementer"' features list >/dev/null 2>&1); expect "codex: config loads with a role selected by -c" 0 $?
     (cd "$X/repo" && CODEX_HOME=$X/home codex -c 'default_permissions="nope"' features list >/dev/null 2>&1); expect "codex: unknown profile is a config error" 1 $?
   else

@@ -6,6 +6,7 @@
 ^CLAUDE\.md$
 ^\.claude/
 ^\.codex/
+^\.gates/
 ^\.github/workflows/
 ^\.github/dependabot\.yml$
 ^\.github/scripts/check_repo\.py$

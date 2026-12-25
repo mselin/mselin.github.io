@@ -1,0 +1,73 @@
+#!/usr/bin/env bash
+# Copies the kit into a project. A file the project already has is left alone unless it is the
+# same as the kit's, so nothing is overwritten without --force.
+#
+# usage: apply [--fixes] [--dry-run] [--force] <project directory>
+#   --fixes    take the corrected files in fixes/ in place of the kit's (HANDOVER.md says what
+#              they correct), and add a CLAUDE.md that imports AGENTS.md
+#   --dry-run  say what would be written, and write nothing
+#   --force    overwrite the project's files that differ
+# exit: 0 everything is in place, 1 some files were kept because they differ, 64 usage
+set -euo pipefail
+
+usage() { sed -n '2,10p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 64; }
+
+here=$(cd "$(dirname "$0")" && pwd)
+fixes=0 dry=0 force=0 target=""
+for arg in "$@"; do
+  case "$arg" in
+    --fixes)   fixes=1 ;;
+    --dry-run) dry=1 ;;
+    --force)   force=1 ;;
+    -*)        usage ;;
+    *)         [ -z "$target" ] || usage; target=$arg ;;
+  esac
+done
+[ -n "$target" ] || usage
+[ -d "$target" ] || { echo "apply: $target is not a directory" >&2; exit 64; }
+target=$(cd "$target" && pwd)
+
+written=0 same=0 kept=()
+
+place() { # source file, path in the project
+  local src=$1 rel=$2 dest=$target/$2
+  # Never through a link: it may point outside the project.
+  if [ -L "$dest" ]; then kept+=("$rel (a symbolic link)"); return 0; fi
+  if [ -e "$dest" ]; then
+    if cmp -s "$src" "$dest"; then same=$((same + 1)); return 0; fi
+    if [ "$force" = 0 ]; then kept+=("$rel"); return 0; fi
+  fi
+  echo "  $rel"
+  written=$((written + 1))
+  if [ "$dry" = 1 ]; then return 0; fi
+  mkdir -p "$(dirname "$dest")"
+  cp "$src" "$dest"
+  if [ -x "$src" ]; then chmod 755 "$dest"; else chmod 644 "$dest"; fi
+}
+
+if [ "$dry" = 1 ]; then echo "Would write into $target:"; else echo "Writing into $target:"; fi
+while IFS= read -r -d '' file; do
+  rel=${file#"$here/kit/"}
+  if [ "$fixes" = 1 ] && [ -f "$here/fixes/$rel" ]; then file=$here/fixes/$rel; fi
+  place "$file" "$rel"
+done < <(find "$here/kit" -type f -print0 | LC_ALL=C sort -z)
+
+# Claude Code reads AGENTS.md by itself only where there is no CLAUDE.md. The import always works.
+if [ "$fixes" = 1 ]; then
+  import=$(mktemp)
+  trap 'rm -f "$import"' EXIT
+  printf '@AGENTS.md\n' >"$import"
+  place "$import" CLAUDE.md
+fi
+
+echo "$written written, $same already there."
+if ! git -C "$target" rev-parse --git-dir >/dev/null 2>&1; then
+  echo "Note: $target is not a git repository. The hooks, the gates and the CI guards need one."
+fi
+if [ "${#kept[@]}" -gt 0 ]; then
+  echo "Kept, because the project's own file differs. Merge these by hand, or run again with --force:"
+  printf '  %s\n' "${kept[@]}"
+  echo "Then: HANDOVER.md, \"Fit it to the project\"."
+  exit 1
+fi
+echo "Next: HANDOVER.md, \"Fit it to the project\"."

@@ -18,9 +18,10 @@ branch. There is no build step: what is in the repository is what gets published
 | `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the two mod lists | |
 | [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | The working agreements for coding agents. Codex reads the first; Claude Code reads it through the second | |
 | `.claude/`, `.codex/` | Settings for Claude Code and Codex: permission rules, hooks, the roles `test-author`, `implementer` and `reviewer`, and Codex's sandbox profiles | |
-| [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, and the guards CI runs. See [Checks](#checks) | |
+| [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, the gates and the guards CI runs. See [Checks](#checks) | |
+| `.gates/` | Settings of the gates: which code they read, the limits, and the suppression comments the owner has approved | |
 | [`.blast-radius-critical`](.blast-radius-critical) | The paths whose changes the owner merges. See [Coding agents](#coding-agents) | |
-| [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands. [`agentic-coding/`](docs/agentic-coding/) holds the notes and the kit that the hooks, roles and tools were made from | |
+| [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands. [`agentic-coding/`](docs/agentic-coding/) is the package that the hooks, roles, gates and tools were made from: the notes, the kit, and a [`HANDOVER.md`](docs/agentic-coding/HANDOVER.md) on applying it to another project. `agentic-coding.zip` is the same folder as one download, written by [`kit_zip.py`](.github/scripts/kit_zip.py) | [/docs/agentic-coding.zip](https://mselin.github.io/docs/agentic-coding.zip) |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
 | `.htmlvalidate.json` | Settings for the HTML validator | |
 
@@ -67,7 +68,7 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 |---|---|
 | Site checks | `make check-html`: every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
 | Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
-| Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
+| Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. `make gates-all`: the change adds no duplicated code, unused code or over-complex function to the scripts, and no suppression comment the owner has not approved. On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
@@ -84,8 +85,9 @@ make check-fast
 make check-full
 ```
 
-`check-fast` takes under a second and needs no network. `check-full` adds the three slower ones: the HTML
-validator, which `npx` fetches, shellcheck, and the tests of the hooks and tools.
+`check-fast` takes about a second and needs no network. It ends with the gates whose analyzer is installed
+(jscpd, ruff, vulture; `make gates-tools` installs them). `check-full` adds the slower ones: the HTML validator,
+which `npx` fetches, shellcheck, the tests of the hooks and tools, and every gate.
 
 `check_repo.py` also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
 line, that must never appear in the repository. A match fails the check and is reported by file and line only,
@@ -120,6 +122,9 @@ In a session the hooks in [`tools/hooks/`](tools/hooks/) lint each file as it is
 `make check-fast` passes (three tries, then it stops and says so), and keep each role to its own files. Where
 the hooks do not load, CI still holds. [`docs/agentic-coding/`](docs/agentic-coding/) has the reasoning, and
 what this does not do.
+
+To use the same in another project, download [the package](https://mselin.github.io/docs/agentic-coding.zip)
+and follow its `HANDOVER.md`.
 
 ## The games
 
