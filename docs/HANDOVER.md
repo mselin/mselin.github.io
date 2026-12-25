@@ -34,7 +34,8 @@ One pull request per line. The owner merges the ones marked so: they change the 
    b. The scan for known vulnerabilities: Syft lists what the checks install and the actions the workflows
       use, Grype fails a high or critical one that has a fix. Check: `make check-deps` passes as things
       are and fails with an old package planted. **Owner merges.**
-      Status: branch `deps-scan`, on top of `page-gates`, in a pull request for the owner.
+      Status: branch `deps-scan`, on top of `page-gates`, in pull request 69 for the owner. The same in
+      mselin/mselin: its pull request 24, from its `main`, for the owner.
 3. `umber-devslops/portal/script.js` (847 lines, nine services in one function) becomes an entry module, a
    module per service and shared helpers. Check: the page tests pass unchanged.
 4. `umber-devslops/landing.js` and `script.js` in the same style; the stylesheets split by page part, unused
@@ -43,8 +44,7 @@ One pull request per line. The owner merges the ones marked so: they change the 
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
-6. The same for the three scripts of mselin/mselin, with its tools brought level: the gates' runner, the
-   scan of step 2b.
+6. The same for the three scripts of mselin/mselin, with its gates' runner brought level.
 
 ## Established
 
@@ -126,6 +126,9 @@ installed the same two programs as a download checked by hand against the releas
 `tools/test-kit` passes 381 checks, 19 of them new: a wrong hash installs nothing; an old package and an
 old action each fail the scan; a directory with no package fails it too.
 
+In CI, both repositories: "Dependency scan" passes in about 70 seconds and keeps the list; the tests of
+the scan run in "Guard checks", none skipped.
+
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails.
 
 ## Dead ends
@@ -141,8 +144,8 @@ Not verified: any browser but Chromium. The weekly run, and who GitHub tells whe
 
 ## Next
 
-When the owner has merged the pull requests of `page-gates` and then `deps-scan` (the second is based on
-the first, and GitHub moves it to `main` when the first merges): step 3, on a branch from `main`. Split
+When the owner has merged pull request 68 (`page-gates`) and then 69 (`deps-scan`, based on the first:
+GitHub moves it to `main` when the first merges): step 3, on a branch from `main`. Split
 `umber-devslops/portal/script.js` into an entry module, a module per service and shared helpers, with the
 page tests unchanged and passing, and the gates of step 2 passing. Before the first edit, save what the
 portal shows after a fixed list of actions, to compare with afterwards; that comparison stays out of the
