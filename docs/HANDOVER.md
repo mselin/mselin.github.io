@@ -19,8 +19,10 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 1. a. The runner for page tests (`make check-pages`, the CI job "Page tests") and the literate conventions
       in `.claude/rules/source-style.md`. Check: CI is green with no page tests yet. **Owner merges.**
+      Status: pull request 64, green.
    b. `specs/001-pages/spec.md` and the browser tests in `tests/acceptance/pages/`. Check: every test passes
       against the pages as they are, and fails when the behaviour it names is broken. **Owner merges.**
+      Status: pull request 65, green, stacked on 64. GitHub points it at `main` when 64 is merged.
 2. Gates for the pages: Fallow for unused files, unused exports, complexity and import cycles; ESLint for
    unused locals; jscpd over JavaScript, CSS and HTML; a limit on a module's size; a check that every CSS
    class and id is used. Check: `make gates-all` passes on `main` and fails on a planted finding of each
@@ -44,6 +46,12 @@ One pull request per line. The owner merges the ones marked so: they change the 
   from the page's `<script type="module">`. It does not find an unused local function; ESLint does.
 - A page test serves the pages from the checkout at `https://mselin.github.io` through Playwright's request
   routing, so there is no server and no port. It holds the clock and `Math.random`.
+- The harness is `tests/acceptance/pages/site.cjs`. `SITE_ROOT=<directory>` runs the tests against another
+  copy of the site: that is how they are tried against a script broken on purpose.
+- The spec ends with "Known, and not tested": what the pages do today that no test checks. Step 3 keeps
+  those too. A comparison of the portal before and after, kept out of the repository, is planned for it.
+- One deliberate break has no effect a visitor could see, so no test can catch it: without the script's
+  `$('item-heading').focus()` the browser's `showModal()` still puts the focus on that heading.
 - The pages' content security policy is `script-src 'self'`, which lets same-origin modules load.
 - `python3 -m unittest discover` exits 5 when it finds no test (Python 3.12 on), so `make test` looks for
   `tests/acceptance/test_*.py` before it runs there.
@@ -52,7 +60,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 ## Changes
 
-- Step 1a: branch `page-tests-runner`.
+- Step 1a: branch `page-tests-runner`, pull request 64.
+- Step 1b: branch `pages-spec`, pull request 65. 71 criteria; 219 tests in 13 files. The test-author role
+  wrote the files for criteria 8 to 71, one agent per group of services.
 
 ## Verification
 
@@ -60,15 +70,23 @@ Step 1a, on the branch: `make check-fast`, `make check-shell`, `tools/test-kit` 
 `make check-pages` ("no page tests yet") pass. The planned test harness was tried against the portal page as
 it is: two tests, about a second.
 
-Not verified yet: the CI job installing Playwright.
+Step 1b, on its branch: `make check-pages` passes 219 of 219, in about 35 seconds here and in CI, where
+the whole "Page tests" job takes 71 seconds. Three runs on a busy machine passed as well. Against 123
+copies of the site with one deliberate break each, the tests caught 122; the other is the one under
+Established. The harness fails a test whose page stores something, asks another site for a file, or
+raises an error.
+
+Not verified: any browser but Chromium.
 
 ## Dead ends
 
-None.
+- `page.clock.install()` alone does not hold the page's clock: it runs on in real time. The harness calls
+  `page.clock.pauseAt()` before the page loads, which holds it from the first timer on and through a reload.
+- Agents that share one scratch directory overwrote each other's files. Give each a directory of its own.
 
 ## Next
 
-Step 1b: write `specs/001-pages/spec.md`, then the tests, on a branch from step 1a's.
+When the owner has merged pull requests 64 and 65: step 2, the gates for the pages, on a branch from `main`.
 
 ## Subagent files
 
