@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Tests of the agent hooks and tools that are live in this repository: simulated hook payloads,
 # temporary git repositories, and stub `claude` and `codex` binaries. Adapted from
-# docs/agentic-coding/kit-test/run.sh, which tests the kit as it came. A part of the kit that this
-# repository does not have is skipped.
+# docs/agentic-coding/kit-test/run.sh, which tests the kit as it came. A part of the kit that a
+# repository does not have is skipped, so the homepage and the profile repository share this file.
 #
 # Needs bash, git, jq, make and python3. shellcheck and the Codex CLI are optional: with Codex
 # installed, the permission profiles are also run in its real sandbox.
@@ -119,8 +119,9 @@ if (root / ".codex/config.toml").exists():
     for path, mode in profile["filesystem"][":workspace_roots"].items():
         assert mode == "read", f"{path}: {mode}"
         assert high(path) or high(path + "/x"), f"{path} is read-only for the Codex implementer, but not in .blast-radius-critical"
-for oracle in ("specs/1/spec.md", "tests/acceptance/test_1.py"):
-    assert high(oracle), f"{oracle} is not in .blast-radius-critical"
+if (root / "tools/oracle-guard-ci").exists():
+    for oracle in ("specs/1/spec.md", "tests/acceptance/test_1.py"):
+        assert high(oracle), f"{oracle} is not in .blast-radius-critical"
 PY
 expect "the guardrail paths agree: ask rules, Codex profile, .blast-radius-critical" 0 $?
 
@@ -361,7 +362,10 @@ radius() { # path -> the label for a change to that path alone
   git checkout -q -B probe main; mkdir -p "$(dirname "$1")"; echo x >> "$1"; git add -A; git commit -qm probe
   tools/blast-radius "main...HEAD"
 }
-for p in AGENTS.md .claude/settings.json tools/blast-radius Makefile .github/workflows/ci.yml .blast-radius-critical specs/1/spec.md tests/acceptance/test_1.py; do
+HIGH=(AGENTS.md .claude/settings.json tools/blast-radius Makefile .github/workflows/ci.yml .blast-radius-critical)
+# A repository with the oracle guard has an oracle, and the owner merges a change to it.
+has tools/oracle-guard-ci && HIGH+=(specs/1/spec.md tests/acceptance/test_1.py)
+for p in "${HIGH[@]}"; do
   expect "here: $p is high" high "$(radius "$p")"
 done
 for p in README.md docs/notes.md tests/unit/test_1.py; do
