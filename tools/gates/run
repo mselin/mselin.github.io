@@ -116,20 +116,20 @@ fallow_audit() {
 gate_complexity() {
   local rc=0 words
   if has_stack python; then
-    "$here/introduced" complexity -- ruff check --isolated --no-cache --output-format concise \
+    "$here/introduced" complexity --exits "0 1" -- ruff check --isolated --no-cache --output-format concise \
       --select "$GATE_PY_COMPLEXITY_RULES" --config "lint.mccabe.max-complexity = $GATE_PY_MAX_COMPLEXITY" "${src[@]}" || rc=1
   fi
   if has_stack go; then
-    "$here/introduced" complexity -- golangci-lint run --config .gates/golangci.yml --enable-only "$GATE_GO_COMPLEXITY_LINTERS" \
+    "$here/introduced" complexity --exits "0 1" -- golangci-lint run --config .gates/golangci.yml --enable-only "$GATE_GO_COMPLEXITY_LINTERS" \
       --output.text.print-issued-lines=false --output.text.colors=false ./... || rc=1
   fi
   if has_stack ts; then fallow_audit complexity health || rc=1; fi
   if has_stack csharp; then
     split "$GATE_CS_BUILD"
-    "$here/introduced" complexity --match "warning ($GATE_CS_COMPLEXITY_IDS):" -- "${words[@]}" || rc=1
+    "$here/introduced" complexity --match "warning ($GATE_CS_COMPLEXITY_IDS):" --exits 0 -- "${words[@]}" || rc=1
   fi
   if has_stack java; then
-    "$here/introduced" complexity --match "($GATE_JAVA_COMPLEXITY_RULES):" -- pmd check --dir "${src[@]}" \
+    "$here/introduced" complexity --match "($GATE_JAVA_COMPLEXITY_RULES):" --exits "0 4" -- pmd check --dir "${src[@]}" \
       --rulesets .gates/pmd-ruleset.xml --format text --no-cache --no-progress || rc=1
   fi
   if [ -n "$GATE_COMPLEXITY_CMD" ]; then
@@ -144,19 +144,19 @@ gate_dead() {
   if has_stack python; then
     split "$GATE_PY_DEAD_PATHS"; paths=("${words[@]}")
     split "$GATE_PY_DEAD_ARGS"
-    "$here/introduced" dead -- vulture "${paths[@]}" "${words[@]}" || rc=1
+    "$here/introduced" dead --exits "0 3" -- vulture "${paths[@]}" "${words[@]}" || rc=1
   fi
   if has_stack go; then
-    "$here/introduced" dead -- golangci-lint run --config .gates/golangci.yml --enable-only "$GATE_GO_DEAD_LINTERS" \
+    "$here/introduced" dead --exits "0 1" -- golangci-lint run --config .gates/golangci.yml --enable-only "$GATE_GO_DEAD_LINTERS" \
       --output.text.print-issued-lines=false --output.text.colors=false ./... || rc=1
   fi
   if has_stack ts; then fallow_audit dead dead-code || rc=1; fi
   if has_stack csharp; then
     split "$GATE_CS_BUILD"
-    "$here/introduced" dead --match "warning ($GATE_CS_DEAD_IDS):" -- "${words[@]}" || rc=1
+    "$here/introduced" dead --match "warning ($GATE_CS_DEAD_IDS):" --exits 0 -- "${words[@]}" || rc=1
   fi
   if has_stack java; then
-    "$here/introduced" dead --match "($GATE_JAVA_DEAD_RULES):" -- pmd check --dir "${src[@]}" \
+    "$here/introduced" dead --match "($GATE_JAVA_DEAD_RULES):" --exits "0 4" -- pmd check --dir "${src[@]}" \
       --rulesets .gates/pmd-ruleset.xml --format text --no-cache --no-progress || rc=1
   fi
   if [ -n "$GATE_DEAD_CMD" ]; then

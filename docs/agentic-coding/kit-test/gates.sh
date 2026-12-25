@@ -359,7 +359,8 @@ done
 EOF
 chmod +x "$GT/bin/dotnet" "$GT/bin/pmd"
 mkrepo cs csharp && mkdir -p src && printf 'class A {\n  // COMPLEX old\n  // UNUSED old\n}\n' > src/A.cs && commit base
-expect "csharp: old warnings only: passes"             0 "$(PATH=$GT/bin:$PATH gate all)"
+expect "csharp: old warnings only: complexity passes"  0 "$(PATH=$GT/bin:$PATH gate complexity)"
+expect "csharp: old warnings only: dead passes"        0 "$(PATH=$GT/bin:$PATH gate dead)"
 printf 'class B {\n  // COMPLEX new\n}\n' > src/B.cs
 expect "csharp: new CA1502: complexity fails"          1 "$(PATH=$GT/bin:$PATH gate complexity)"
 expect "csharp:   path is repository-relative"         yes "$(said '^  src/B.cs(2,17): warning CA1502')"
@@ -367,7 +368,8 @@ expect "csharp: new CA1502 is not a dead-code finding" 0 "$(PATH=$GT/bin:$PATH g
 printf 'class C {\n  // UNUSED new\n}\n' > src/C.cs
 expect "csharp: new IDE0051: dead fails"               1 "$(PATH=$GT/bin:$PATH gate dead)"
 mkrepo java java && mkdir -p src && printf 'class A {\n  // COMPLEX old\n}\n' > src/A.java && commit base
-expect "java: old finding only: passes"                0 "$(PATH=$GT/bin:$PATH gate all)"
+expect "java: old finding only: complexity passes"     0 "$(PATH=$GT/bin:$PATH gate complexity)"
+expect "java: old finding only: dead passes"           0 "$(PATH=$GT/bin:$PATH gate dead)"
 printf 'class B {\n  // UNUSED new\n  // COMPLEX new\n}\n' > src/B.java
 expect "java: new CognitiveComplexity: complexity fails" 1 "$(PATH=$GT/bin:$PATH gate complexity)"
 expect "java: new UnusedPrivateMethod: dead fails"     1 "$(PATH=$GT/bin:$PATH gate dead)"

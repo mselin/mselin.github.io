@@ -9,7 +9,8 @@ fail=0
 
 for commit in $(git rev-list --reverse "$range"); do
   role=$(git show -s --format='%(trailers:key=Role,valueonly)' "$commit" | head -n 1 | tr -d '[:space:]')
-  files=$(git diff-tree --no-commit-id --name-only -r "$commit")
+  # -c: for a merge, the files that are like neither parent's, so what the merge itself changed.
+  files=$(git diff-tree --no-commit-id --name-only -r -c "$commit")
   case "$role" in
     implementer) bad=$(grep -E '^(tests/acceptance/|specs/|\.gates/)' <<<"$files" || true) ;;
     test-author) bad=$(grep -Ev '^tests/' <<<"$files" || true) ;;
