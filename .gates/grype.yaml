@@ -1,0 +1,12 @@
+# What fails tools/deps-scan: a known vulnerability of high or critical severity for which a fixed
+# release exists. One with no fix yet is not listed: there is no release to move to.
+
+check-for-app-update: false
+fail-on-severity: high
+only-fixed: true
+
+# Exceptions, each with the reason and the day it was made. Only the owner adds one.
+# - vulnerability: GHSA-xxxx-xxxx-xxxx
+#   package:
+#     name: example
+ignore: []

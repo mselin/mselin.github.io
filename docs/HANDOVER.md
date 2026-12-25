@@ -13,6 +13,9 @@ The owner's choices: literate style in ordinary source files, not Markdown that 
 browser tests that pin what the pages do, merged before any page is rewritten. No build step: the pages load
 ES modules as they are.
 
+Added while step 2 was in review: "Lets also add grype, syft sbom to the procedure, so vulnerable packages
+used are detected."
+
 ## Plan
 
 One pull request per line. The owner merges the ones marked so: they change the oracle or a guardrail.
@@ -28,6 +31,10 @@ One pull request per line. The owner merges the ones marked so: they change the 
    class and id is used. Check: `make gates-all` passes on `main` and fails on a planted finding of each
    kind. **Owner merges.**
    Status: branch `page-gates`, in a pull request for the owner.
+   b. The scan for known vulnerabilities: Syft lists what the checks install and the actions the workflows
+      use, Grype fails a high or critical one that has a fix. Check: `make check-deps` passes as things
+      are and fails with an old package planted. **Owner merges.**
+      Status: branch `deps-scan`, on top of `page-gates`, in a pull request for the owner.
 3. `umber-devslops/portal/script.js` (847 lines, nine services in one function) becomes an entry module, a
    module per service and shared helpers. Check: the page tests pass unchanged.
 4. `umber-devslops/landing.js` and `script.js` in the same style; the stylesheets split by page part, unused
@@ -36,15 +43,16 @@ One pull request per line. The owner merges the ones marked so: they change the 
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
-6. The same for the three scripts of mselin/mselin.
+6. The same for the three scripts of mselin/mselin, with its tools brought level: the gates' runner, the
+   scan of step 2b.
 
 ## Established
 
 - Measured on `main` before the rewrite: the pages' JavaScript is 947 lines in three files; no function is
   over complexity 9; jscpd finds no clone in the JavaScript or the CSS, and four in the HTML (41 lines),
   mostly between `darktide/index.html` and `valheim/index.html`.
-- Fallow 4.0.1, tried on a four-file page without a build: it finds the unused file and the unused export
-  from the page's `<script type="module">`. It does not find an unused local function; ESLint does.
+- Fallow 4.0.1 finds an unused file and an unused export from a page's `<script type="module">`, with no
+  build. It does not find an unused local function; ESLint does.
 - A page test serves the pages from the checkout at `https://mselin.github.io` through Playwright's request
   routing, so there is no server and no port. It holds the clock and `Math.random`.
 - The harness is `tests/acceptance/pages/site.cjs`. `SITE_ROOT=<directory>` runs the tests against another
@@ -72,6 +80,16 @@ One pull request per line. The owner merges the ones marked so: they change the 
   `tests/acceptance/test_*.py` before it runs there.
 - `tools/lint-file` and `tools/test-kit` here are now ahead of the copies in mselin/mselin (the `.cjs` and
   `.mjs` kinds). Step 6 brings them level.
+- The scan, measured here: 97 packages from npm, two from PyPI and three actions; about ten seconds once
+  Grype has its database, which is 4 GB unpacked and comes from `grype.anchore.io`. Syft reads an action's
+  version from the comment after its pinned commit.
+- Reading a directory, Syft takes npm packages from a lock file only, so `.gates/syft.yaml` adds the
+  cataloguer for installed packages. It leaves out the workflows that installed packages ship, and
+  `node_modules` at the top, which is a person's own install.
+- `tools/deps-scan` exits 3, not 0, when it cannot judge: Syft or Grype missing, no package found, no
+  database. Grype refuses a database more than five days old.
+- Syft and Grype come as release archives from GitHub. `tools/fetch-release` installs one only if its
+  SHA-256 is the one in the `Makefile`, so a new version needs the new hash from the release's checksums.
 
 ## Changes
 
@@ -82,15 +100,13 @@ One pull request per line. The owner merges the ones marked so: they change the 
   Branch `page-gates`: the settings in `.gates/`, `css_used.py` with its tests, `GATE_DUP_SRC` and
   `GATE_DUP_CONFIGS` in `tools/gates/run` (and in the package's `fixes/`, with the archive rebuilt), the
   analyzers in `make gates-tools`, the tests of the gates in `tools/test-kit`.
+- Step 2b, branch `deps-scan`: `tools/deps-scan`, `tools/fetch-release`, `.gates/syft.yaml`,
+  `.gates/grype.yaml`, `make check-deps` and `make deps-tools`, the CI job "Dependency scan" with the list
+  kept as the artifact `sbom`, a weekly run of CI, and their tests in `tools/test-kit`.
 
 ## Verification
 
-Step 1a, on the branch: `make check-fast`, `make check-shell`, `tools/test-kit` (294 checks) and
-`make check-pages` ("no page tests yet") pass. The planned test harness was tried against the portal page as
-it is: two tests, about a second.
-
-Step 1b, on its branch: `make check-pages` passes 219 of 219, in about 35 seconds here and in CI, where
-the whole "Page tests" job takes 71 seconds. Three runs on a busy machine passed as well. Against 123
+Step 1, merged: `make check-pages` passes 219 of 219, in about 35 seconds here and in CI. Against 123
 copies of the site with one deliberate break each, the tests caught 122; the other is the one under
 Established. The harness fails a test whose page stores something, asks another site for a file, or
 raises an error.
@@ -103,8 +119,14 @@ stylesheet rules), and a new card of the usual shape passes. `css_used.py` has u
 breaks of it were each caught by them. The kit's own harness passes 207 checks with the changed runner, as
 without it; its one failure is a host this machine cannot reach.
 
-Not verified: any browser but Chromium. The gates in CI with the analyzers installed by `make gates-tools`
-(first run is the pull request's).
+Step 2b, on its branch: `make check-deps` passes. With lodash 4.17.20 added to the npm tools it fails and
+names the release with the fix; the same with urllib3 1.24.1 added to the Python tools. In a copy of the
+repository with those two lodash advisories listed in `.gates/grype.yaml`, it passes. `make deps-tools`
+installed the same two programs as a download checked by hand against the releases' checksum files.
+`tools/test-kit` passes 381 checks, 19 of them new: a wrong hash installs nothing; an old package and an
+old action each fail the scan; a directory with no package fails it too.
+
+Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails.
 
 ## Dead ends
 
@@ -119,7 +141,8 @@ Not verified: any browser but Chromium. The gates in CI with the analyzers insta
 
 ## Next
 
-When the owner has merged the pull request of `page-gates`: step 3, on a branch from `main`. Split
+When the owner has merged the pull requests of `page-gates` and then `deps-scan` (the second is based on
+the first, and GitHub moves it to `main` when the first merges): step 3, on a branch from `main`. Split
 `umber-devslops/portal/script.js` into an entry module, a module per service and shared helpers, with the
 page tests unchanged and passing, and the gates of step 2 passing. Before the first edit, save what the
 portal shows after a fixed list of actions, to compare with afterwards; that comparison stays out of the

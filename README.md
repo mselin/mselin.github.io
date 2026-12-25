@@ -19,7 +19,7 @@ branch. There is no build step: what is in the repository is what gets published
 | [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | The working agreements for coding agents. Codex reads the first; Claude Code reads it through the second | |
 | `.claude/`, `.codex/` | Settings for Claude Code and Codex: permission rules, hooks, the roles `test-author`, `implementer` and `reviewer`, and Codex's sandbox profiles | |
 | [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, the gates and the guards CI runs. See [Checks](#checks) | |
-| `.gates/` | Settings of the gates: which code and pages they read, the limits, and the suppression comments the owner has approved | |
+| `.gates/` | Settings of the gates: which code and pages they read, the limits, and the suppression comments the owner has approved. Also the settings of the scan for known vulnerabilities | |
 | [`.blast-radius-critical`](.blast-radius-critical) | The paths whose changes the owner merges. See [Coding agents](#coding-agents) | |
 | [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands. [`agentic-coding/`](docs/agentic-coding/) is the package that the hooks, roles, gates and tools were made from: the notes, the kit, and a [`HANDOVER.md`](docs/agentic-coding/HANDOVER.md) on applying it to another project. `agentic-coding.zip` is the same folder as one download, written by [`kit_zip.py`](.github/scripts/kit_zip.py) | [/docs/agentic-coding.zip](https://mselin.github.io/docs/agentic-coding.zip) |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
@@ -61,8 +61,8 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 
 ## Checks
 
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request and on every push to
-`main`.
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs on every pull request, on every push to
+`main`, and once a week.
 
 | Job | What it checks |
 |---|---|
@@ -70,6 +70,7 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 | Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods), the Valheim mod list matches [its profile](#the-valheim-mods), and [`css_used.py`](.github/scripts/css_used.py): every class and id in a stylesheet is used by a page that loads it |
 | Page tests | `make check-pages`: what the pages do in a browser, against the acceptance criteria in `specs/`. The tests in `tests/acceptance/pages/` run in [Playwright](https://playwright.dev/), serve the pages from the checkout and hold the clock |
 | Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. `make gates-all`: the change adds no duplicated code, unused code, over-complex function or script over 300 lines, to the scripts or to the pages, and no suppression comment the owner has not approved. See [Gates](#gates). On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
+| Dependency scan | `make check-deps`: no package that the jobs above install, and no action the workflows use, has a known vulnerability of high or critical severity that a newer release fixes. See [Known vulnerabilities](#known-vulnerabilities) |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
@@ -89,7 +90,7 @@ make check-full
 `check-fast` takes about a second and needs no network. It ends with the gates whose analyzers are installed
 (`make gates-tools` installs them). `check-full` adds the slower ones: the HTML validator, which `npx` fetches,
 shellcheck, the tests of the hooks and tools, the pages in a browser (`make pages-tools` installs Playwright),
-and every gate.
+every gate, and the scan for known vulnerabilities (`make deps-tools` installs Syft and Grype).
 
 `check_repo.py` also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
 line, that must never appear in the repository. A match fails the check and is reported by file and line only,
@@ -110,6 +111,25 @@ from, and a finding that was already there does not count. The settings are in `
 A stylesheet has no analyzer among these, so `css_used.py` in `make check-fast` covers its unused code: a class
 or id that no page uses, and a stylesheet that no page loads. It reads every stylesheet in full, not only
 what a change adds.
+
+### Known vulnerabilities
+
+The pages and the scripts use no package: the pages are plain files, and the scripts need only Python. The
+checks do. `make check-deps` unpacks every package that a check installs from npm or PyPI, at the version
+the [`Makefile`](Makefile) names, into `.deps/`, where nothing runs them.
+[`tools/deps-scan`](tools/deps-scan) then has [Syft](https://github.com/anchore/syft) list them, with the
+packages they depend on and the actions the workflows use, as a software bill of materials in CycloneDX
+JSON, and [Grype](https://github.com/anchore/grype) match that list against its database of advisories.
+CI keeps the list with each run, as the artifact `sbom`.
+
+The scan fails on a vulnerability of high or critical severity for which a fixed release exists. The fix
+is to move to that release. An exception goes into [`.gates/grype.yaml`](.gates/grype.yaml), with its
+reason, and is the owner's to make. A new advisory can fail a package that no change touched, which is
+what the weekly run is for. If Grype cannot get its database, the scan fails as well: it cannot judge.
+
+Not in the list: the browser that Playwright downloads, Node and Python themselves, and Syft and Grype,
+which [`tools/fetch-release`](tools/fetch-release) installs only if the download has the SHA-256 written
+in the `Makefile`.
 
 ## Making changes
 

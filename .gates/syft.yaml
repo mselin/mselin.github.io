@@ -1,0 +1,19 @@
+# What Syft lists for tools/deps-scan: the packages in the directory it is given.
+# For `make check-deps` that is this repository: the actions its workflows use, and under .deps/
+# every package that its checks install.
+
+check-for-app-update: false
+
+# Reading a directory, Syft takes npm packages from a lock file only. The checks install theirs
+# without one, so the packages are read where npm put them.
+# A list that Syft wrote earlier, or one that a package ships, is not read as more packages.
+select-catalogers:
+  - "+javascript-package-cataloger"
+  - "-sbom-cataloger"
+
+exclude:
+  - "./.git/**"
+  # An installed package's own workflows are not this repository's.
+  - "./.deps/**/.github/**"
+  # Someone's own install of Playwright for the page tests. .deps/ has the same package.
+  - "./node_modules/**"
