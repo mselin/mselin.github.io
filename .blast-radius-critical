@@ -1,0 +1,19 @@
+# One regular expression per line, matched against the paths a change touches. tools/blast-radius
+# prints "high" for a change that touches any of them, and the owner merges a high one.
+
+# The guardrails: what the agents load, the checks, and what runs them.
+^AGENTS\.md$
+^CLAUDE\.md$
+^\.claude/
+^\.codex/
+^\.github/workflows/
+^\.github/dependabot\.yml$
+^\.github/scripts/check_repo\.py$
+^tools/
+^Makefile$
+^\.blast-radius-critical$
+^\.htmlvalidate\.json$
+
+# The oracle: specs and their acceptance tests.
+^specs/
+^tests/acceptance/

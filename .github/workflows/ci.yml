@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 22
       - name: Validate HTML
-        run: git ls-files -z '*.html' | xargs -0 npx --yes html-validate@11.21.1
+        run: make check-html
 
   # Its own job, on a runner where no npm package has run: html-validate's dependencies are resolved when it
   # runs, and code from them must not share a runner with the PRIVATE_TERMS secret.
@@ -38,26 +38,52 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Check links, data files and private details
+      - name: Tests of the scripts, the pages match their data, links, data files and private details
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
-        run: python3 .github/scripts/check_repo.py
-      - name: Tests of the scripts
-        run: python3 -m unittest discover -s .github/scripts -v
-      - name: The game cards match games.json
-        run: python3 .github/scripts/games.py --check
-      - name: The Darktide mods page matches its files
-        run: python3 .github/scripts/darktide.py --check
-      - name: The Valheim mods page matches its profile
-        run: python3 .github/scripts/valheim.py --check
+        run: make check-fast
 
+  # The agents' guardrails: the hooks and tools in tools/, and what a pull request may touch.
+  guards:
+    name: Guard checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: shellcheck on the hooks and tools
+        run: make check-shell
+      - name: Tests of the hooks and tools
+        run: make check-kit
+      - name: A pull request changes the oracle or the rest, not both
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: tools/oracle-guard-ci "origin/$BASE_REF...HEAD"
+      - name: A commit made in a role stays in that role's lane
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: tools/path-guard-ci "origin/$BASE_REF..HEAD"
+      - name: Blast radius of the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          radius=$(tools/blast-radius "origin/$BASE_REF...HEAD")
+          echo "Blast radius: **$radius**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$radius" = high ]; then
+            echo "::notice title=Blast radius high::This pull request touches a guardrail or the oracle: the owner merges it."
+          fi
 
   # The one check that branch protection requires, so jobs can be added or renamed
   # above without touching the repository settings.
   ok:
     name: All checks passed
     if: always()
-    needs: [site, repo]
+    needs: [site, repo, guards]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

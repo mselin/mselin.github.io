@@ -16,7 +16,11 @@ branch. There is no build step: what is in the repository is what gets published
 | `devslops/` | A short address for that page: it only redirects there | `/devslops/` |
 | `mods.css` | The look of the mod lists on those two pages, on top of the homepage's `style.css` | |
 | `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the two mod lists | |
-| [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands | |
+| [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | The working agreements for coding agents. Codex reads the first; Claude Code reads it through the second | |
+| `.claude/`, `.codex/` | Settings for Claude Code and Codex: permission rules, hooks, the roles `test-author`, `implementer` and `reviewer`, and Codex's sandbox profiles | |
+| [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, and the guards CI runs. See [Checks](#checks) | |
+| [`.blast-radius-critical`](.blast-radius-critical) | The paths whose changes the owner merges. See [Coding agents](#coding-agents) | |
+| [`docs/`](docs/) | Working notes for Claude Code sessions: how a session hands its work over to the next, and where the latest task stands. [`agentic-coding/`](docs/agentic-coding/) holds the notes and the kit that the hooks, roles and tools were made from | |
 | `.nojekyll` | Tells GitHub Pages to publish the files as they are, without running Jekyll | |
 | `.htmlvalidate.json` | Settings for the HTML validator | |
 
@@ -61,25 +65,29 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 
 | Job | What it checks |
 |---|---|
-| Site checks | Every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
-| Repository checks | [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
+| Site checks | `make check-html`: every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
+| Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
+| Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
 If CI fails only because GitHub cancelled a job that never got a machine ("not acquired by Runner", no steps run),
 [`.github/workflows/ci-rerun.yml`](.github/workflows/ci-rerun.yml) re-runs its failed jobs, at most twice, while
 that run is still the newest for its branch.
 
-To run the site checks yourself:
+To run the checks yourself:
 
 ```bash
-git ls-files -z '*.html' | xargs -0 npx --yes html-validate@11.21.1
+make check-fast
 ```
 
 ```bash
-python3 .github/scripts/check_repo.py
+make check-full
 ```
 
-The script also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
+`check-fast` takes under a second and needs no network. `check-full` adds the three slower ones: the HTML
+validator, which `npx` fetches, shellcheck, and the tests of the hooks and tools.
+
+`check_repo.py` also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
 line, that must never appear in the repository. A match fails the check and is reported by file and line only,
 never by the term itself, because Actions logs on a public repository are public.
 
@@ -97,6 +105,21 @@ Merging into `main` publishes the change; GitHub Pages usually has it live withi
 
 The actions in the workflows are pinned to exact commits. Dependabot opens a pull request once a month to
 update them.
+
+### Coding agents
+
+[`AGENTS.md`](AGENTS.md) has the working agreements. A session merges its own pull request once the checks
+pass, with one exception: the owner merges a change that `tools/blast-radius` calls `high`, which is one to a
+guardrail or to the oracle, the paths in [`.blast-radius-critical`](.blast-radius-critical). GitHub cannot tell
+a session from the owner, so this rests on the agreement. CI writes the blast radius into the run's summary.
+
+Work that has a spec goes in as two pull requests: `specs/<id>/spec.md` and its tests in `tests/acceptance/`
+first, then the implementation, which does not change them. CI refuses a pull request that mixes the two.
+
+In a session the hooks in [`tools/hooks/`](tools/hooks/) lint each file as it is edited, hold the session until
+`make check-fast` passes (three tries, then it stops and says so), and keep each role to its own files. Where
+the hooks do not load, CI still holds. [`docs/agentic-coding/`](docs/agentic-coding/) has the reasoning, and
+what this does not do.
 
 ## The games
 
