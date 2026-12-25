@@ -12,6 +12,7 @@
       "Bash(git grep:*)",
       "Bash(python3 .github/scripts/check_repo.py)",
       "Bash(make check-fast)",
+      "Bash(make check-pages)",
       "Bash(make lint-file *)",
       "Bash(make test *)",
       "Bash(tools/blast-radius *)",

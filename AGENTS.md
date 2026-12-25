@@ -14,7 +14,8 @@ through `CLAUDE.md`, Codex reads it directly.
   and leave the merge to the owner. Keep such a change in a pull request of its own.
 - **Checks.** `make check-fast` takes seconds and needs no network: the unit tests, the pages match their data,
   the repository checks. A hook runs it before a session stops. `make check-full` adds the HTML validator,
-  shellcheck and the tests of the hooks and tools, as CI does.
+  shellcheck, the tests of the hooks and tools, and the pages in a browser, as CI does. Run `make check-pages`
+  before pushing a change to a page or its script: no hook runs it.
 - **Gates.** A change to the scripts under `.github/scripts/` may not add duplicated code, unused code or a
   function over the complexity limit. Search for an existing helper before writing one. `make check-fast` runs
   the gates whose analyzer is installed, and CI runs them all. A suppression comment, `# noqa` for one, needs

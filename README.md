@@ -68,6 +68,7 @@ Then open http://localhost:8000/ . Opening `index.html` directly from disk works
 |---|---|
 | Site checks | `make check-html`: every HTML page against the HTML standard, with [html-validate](https://html-validate.org/) |
 | Repository checks | `make check-fast`. [`check_repo.py`](.github/scripts/check_repo.py): local links and `#anchors` point at something that exists, JSON and SVG files are well-formed, and no private network addresses or private terms are committed, a zip archive's contents included. Then the tests of the scripts, the homepage's game cards match [`games.json`](games.json), the Darktide mod list matches [its files](#the-darktide-mods) and the Valheim mod list matches [its profile](#the-valheim-mods) |
+| Page tests | `make check-pages`: what the pages do in a browser, against the acceptance criteria in `specs/`. The tests in `tests/acceptance/pages/` run in [Playwright](https://playwright.dev/), serve the pages from the checkout and hold the clock |
 | Guard checks | `make check-shell` and `make check-kit`: shellcheck on the hooks and tools in [`tools/`](tools/), and their tests. `make gates-all`: the change adds no duplicated code, unused code or over-complex function to the scripts, and no suppression comment the owner has not approved. On a pull request also: it changes `specs/` and `tests/acceptance/`, or other files, not both; and its blast radius goes into the run's summary |
 | All checks passed | Succeeds only if every job above did. This is the one check that merging requires |
 
@@ -87,7 +88,8 @@ make check-full
 
 `check-fast` takes about a second and needs no network. It ends with the gates whose analyzer is installed
 (jscpd, ruff, vulture; `make gates-tools` installs them). `check-full` adds the slower ones: the HTML validator,
-which `npx` fetches, shellcheck, the tests of the hooks and tools, and every gate.
+which `npx` fetches, shellcheck, the tests of the hooks and tools, the pages in a browser (`make pages-tools`
+installs Playwright), and every gate.
 
 `check_repo.py` also reads an optional `PRIVATE_TERMS` repository secret: host names, domains and similar, one per
 line, that must never appear in the repository. A match fails the check and is reported by file and line only,

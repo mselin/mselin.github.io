@@ -46,7 +46,7 @@ except ET.ParseError as e:
     sys.exit(f"{sys.argv[1]}: {e}")
 PY
     ;;
-  *.js)
+  *.js|*.cjs|*.mjs)
     if have node; then node --check "$file"; fi
     ;;
   *.html)
