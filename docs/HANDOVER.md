@@ -1,68 +1,74 @@
 # Handover
 
 Working state for Claude Code sessions, kept as [`HANDOVER-PROTOCOL.md`](HANDOVER-PROTOCOL.md) says. This
-repository leads; the task also touched the profile repository, mselin/mselin.
+repository leads; step 6 is in the profile repository, mselin/mselin.
 
 ## Task
 
-Updated flow. Add those to mselin and mselin.github.io. Also the md files should be stored too. So that there
-is easy way to get this package and apply it to other projects. Would like to download it, and have some sort
-of Handover.md in there.
+After this kit is tested, merged and deployed, let's plan for code rewrite so that things are done in literary
+programming conventions. And for the web pages in modular sense, so there are appropriate modules, code
+complexity, dead code and duplicate checks in place.
 
-("Those" are the updated agentic coding bundle and its three notes: the kit, now with duplication, dead-code
-and complexity gates.)
+The owner's choices: literate style in ordinary source files, not Markdown that is tangled into code; and
+browser tests that pin what the pages do, merged before any page is rewritten. No build step: the pages load
+ES modules as they are.
 
 ## Plan
 
-1. The gates in this repository: `tools/gates/`, `.gates/`, `tools/hotspots`, wired into the `Makefile`, the
-   hooks, the settings and CI. Check: `make check-full` passes with the analyzers installed. **Done.**
-2. The package in `docs/agentic-coding/`: the new bundle's notes, kit and harness, the corrected files, an
-   `apply` script, `README.md` and `HANDOVER.md`. Check: `tools/test-kit` tests `apply` and the fixes.
-   **Done.**
-3. The download, `docs/agentic-coding.zip`. Check: `kit_zip.py --check` in `make check-fast`. **Done.**
-4. The same in mselin/mselin: checks and gates, no roles, the same package folder, no zip. **Done.**
-5. A pull request in each repository. Both are blast radius `high`, so the owner merges them.
+One pull request per line. The owner merges the ones marked so: they change the oracle or a guardrail.
+
+1. a. The runner for page tests (`make check-pages`, the CI job "Page tests") and the literate conventions
+      in `.claude/rules/source-style.md`. Check: CI is green with no page tests yet. **Owner merges.**
+   b. `specs/001-pages/spec.md` and the browser tests in `tests/acceptance/pages/`. Check: every test passes
+      against the pages as they are, and fails when the behaviour it names is broken. **Owner merges.**
+2. Gates for the pages: Fallow for unused files, unused exports, complexity and import cycles; ESLint for
+   unused locals; jscpd over JavaScript, CSS and HTML; a limit on a module's size; a check that every CSS
+   class and id is used. Check: `make gates-all` passes on `main` and fails on a planted finding of each
+   kind. **Owner merges.**
+3. `umber-devslops/portal/script.js` (847 lines, nine services in one function) becomes an entry module, a
+   module per service and shared helpers. Check: the page tests pass unchanged.
+4. `umber-devslops/landing.js` and `script.js` in the same style; the stylesheets split by page part, unused
+   selectors removed; the mod pages' shared head and footer written by their generator. Check: the page
+   tests, html-validate, and the duplication report has no HTML clone left.
+5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
+   `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
+   **owner merges** that part.
+6. The same for the three scripts of mselin/mselin.
 
 ## Established
 
-- The package folder is the same in both repositories and says nothing that is true of only one of them.
-  What fitting took is in its `HANDOVER.md`. The zip is only here, because only this repository is a site.
-- `tools/gates/*` is the kit's, unchanged. Everything fitted is in `.gates/gates.conf`.
-- The gates read `.github/scripts` (Python). The pages' JavaScript and CSS are not gated.
-- A session has no analyzers, so `gates.conf` puts a gate in the fast run only when its analyzer is
-  installed. CI installs them (`make gates-tools`) and runs every gate against the pull request's base.
-- The dead-code gate fails a new `unittest` class without `Test` in its name (`.claude/rules/tests.md`).
-- The three notes the owner uploaded are `docs/agentic-coding/docs/02` to `04`. The video transcript and the
-  slides of the bundle are someone else's work and are not stored.
+- Measured on `main` before the rewrite: the pages' JavaScript is 947 lines in three files; no function is
+  over complexity 9; jscpd finds no clone in the JavaScript or the CSS, and four in the HTML (41 lines),
+  mostly between `darktide/index.html` and `valheim/index.html`.
+- Fallow 4.0.1, tried on a four-file page without a build: it finds the unused file and the unused export
+  from the page's `<script type="module">`. It does not find an unused local function; ESLint does.
+- A page test serves the pages from the checkout at `https://mselin.github.io` through Playwright's request
+  routing, so there is no server and no port. It holds the clock and `Math.random`.
+- The pages' content security policy is `script-src 'self'`, which lets same-origin modules load.
+- `python3 -m unittest discover` exits 5 when it finds no test (Python 3.12 on), so `make test` looks for
+  `tests/acceptance/test_*.py` before it runs there.
+- `tools/lint-file` and `tools/test-kit` here are now ahead of the copies in mselin/mselin (the `.cjs` and
+  `.mjs` kinds). Step 6 brings them level.
 
 ## Changes
 
-- mselin/mselin.github.io, branch `agentic-coding-gates`: the gates, the package, the zip and its script,
-  the README, CI.
-- mselin/mselin, branch `agentic-coding-gates`: the gates and the package.
+- Step 1a: branch `page-tests-runner`.
 
 ## Verification
 
-Run on the branch, with shellcheck, Codex CLI 0.180.0, jscpd 5.4.4, ruff 0.16.9 and vulture 2.16 installed:
+Step 1a, on the branch: `make check-fast`, `make check-shell`, `tools/test-kit` (294 checks) and
+`make check-pages` ("no page tests yet") pass. The planned test harness was tried against the portal page as
+it is: two tests, about a second.
 
-- `tools/test-kit`: 288 checks pass; 237 without the optional tools.
-- `make check-fast`, `make check-shell`, `make gates-all`, html-validate 11.21.1: pass.
-- `check_repo.py` with the private terms set: passes, the zip's contents included.
-- The kit's own harness, against the kit as it came and against a project made with `apply --fixes`: 196
-  pass, 1 fails (`golangci-lint config verify` needs a host that was out of reach).
-
-Not verified: a real Claude Code or Codex session with the hooks. The TypeScript, C# and Java gates.
+Not verified yet: the CI job installing Playwright.
 
 ## Dead ends
 
-- `tools` in `GATE_SRC`: the duplication gate fails on the kit's own `tools/gates/run`.
-- `GATE_SRC="."`: the report searches `.git`.
+None.
 
 ## Next
 
-The owner has asked for a plan, once this is merged and deployed: rewrite the code in a literate programming
-style, split the pages into modules, and put complexity, dead-code and duplication checks over them. The
-pages' JavaScript is not gated yet; `GATE_STACKS` and `GATE_SRC` in `.gates/gates.conf` are where that starts.
+Step 1b: write `specs/001-pages/spec.md`, then the tests, on a branch from step 1a's.
 
 ## Subagent files
 

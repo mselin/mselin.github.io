@@ -231,6 +231,15 @@ done
 for f in bad.py bad.json bad.svg bad bad.sh; do
   fails "lint-file fails $f" quiet "$KIT/tools/lint-file" "$L/$f"
 done
+if command -v node >/dev/null 2>&1; then
+  for kind in js cjs mjs; do
+    printf 'const x = 1;\n' > "$L/good.$kind"; printf 'const = ;\n' > "$L/bad.$kind"
+    holds "lint-file passes good.$kind" quiet "$KIT/tools/lint-file" "$L/good.$kind"
+    fails "lint-file fails bad.$kind" quiet "$KIT/tools/lint-file" "$L/bad.$kind"
+  done
+else
+  note "node not installed: the JavaScript kinds are skipped"
+fi
 holds "lint-file passes a file that is gone" quiet "$KIT/tools/lint-file" "$L/absent.py"
 failed=$(cd "$KIT" && git ls-files -z | while IFS= read -r -d '' f; do tools/lint-file "$f" >/dev/null 2>&1 || printf '%s ' "$f"; done)
 expect "every tracked file passes lint-file" "" "$failed"
