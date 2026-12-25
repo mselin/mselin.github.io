@@ -70,7 +70,6 @@ h2::before { content: "## "; content: "## " / ""; color: var(--dim); }
 .node span { font-size: 0.875rem; color: var(--dim); }
 .node.edge { border-color: rgba(255,180,84,.6); }
 .node.core { border-color: rgba(61,220,151,.65); box-shadow: 0 0 40px rgba(61,220,151,.07) inset; }
-.node.plan { border-style: dashed; }
 .link { height: 22px; display: flex; justify-content: center; }
 .link i { width: 2px; height: 100%; background: linear-gradient(var(--green), var(--cyan)); background-size: 100% 200%; animation: flow 1.6s linear 3; opacity: .7; }
 @keyframes flow { to { background-position: 0 -200%; } }
