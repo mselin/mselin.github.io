@@ -53,6 +53,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
       Check: a tool named at a newer release fails to install, and installs with the floor set.
       **Owner merges.** Status: merged, pull request 70; in mselin/mselin, its pull request 25.
 6. The same for the three scripts of mselin/mselin, with its gates' runner brought level.
+   Status, all in mselin/mselin: `profile_games.py` and `games_table.py` are merged, its pull request 27.
+   `check_repo.py` with tests is its pull request 28, and the runner is its pull request 29: both for the
+   owner.
 
 ## Established
 
@@ -115,6 +118,10 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - Step 5, merged, pull request 74: the five scripts in the order that explains them, `main` first. What a
   mod page writes around its rows is `modpage.parts`, and `modpage.for_game` gives a script its
   `markers`, `taken` and `write`.
+- Step 6, in mselin/mselin: pull request 27, merged, has the two generators in that order, with
+  `play_snake` (complexity 19) split into `steer`, `moves`, `eat`, `drift` and `move_head` on one dict of
+  the game's state. Pull request 29 copies `tools/gates/run`, `tools/lint-file` and `tools/test-kit` from
+  this repository's `main`, with the package's corrected runner and `format` in `.gates/jscpd.json`.
 
 ## Verification
 
@@ -137,6 +144,10 @@ comparison differs and the unit tests do not: no test holds that line.
 Step 5, pull request 75: nine new tests run `check_repo.py` in a small repository each, and pass on the
 script as it was and as it is. Fifteen deliberate breaks of the script each fail at least one.
 
+Step 6: 210 Snake games and 25 games of Life, with step limits that reach every path, are the same move
+for move and draw the same pictures with the old and the new script. After the merge the workflow that
+plays and publishes the pictures ran and passed. `tools/test-kit` there passes 252 with the runner level.
+
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
 
@@ -153,10 +164,11 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Two pull requests wait for the owner: 72 (the gate's setting) and 75 (`check_repo.py`). When 72 is merged,
-GitHub moves the pull request of `portal-modules` (73) to `main`: check that
-`tools/blast-radius origin/main...HEAD` prints `low` and that its checks pass, and merge it. Then step 4,
-on a branch from `main`, starting with a recording of what each page shows, as in step 3.
+Four pull requests wait for the owner: here 72 (the gate's setting) and 75 (`check_repo.py`), in
+mselin/mselin 28 (`check_repo.py`) and 29 (the runner). When 72 is merged, GitHub moves the pull request
+of `portal-modules` (73) to `main`: check that `tools/blast-radius origin/main...HEAD` prints `low` and
+that its checks pass, and merge it. Then step 4, the only step left, on a branch from `main`, starting
+with a recording of what each page shows, as in step 3.
 
 ## Subagent files
 
