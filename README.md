@@ -105,7 +105,7 @@ from, and a finding that was already there does not count. The settings are in `
 
 | Gate | Python scripts in `.github/scripts/` | The pages: their scripts, stylesheets and HTML |
 |---|---|---|
-| Duplicated code | [jscpd](https://github.com/kucherenko/jscpd), with names and literals taken out: a copy with every name changed is still a copy | The scripts the same way, with their `import` statements left out: one list of imports looks like any other. Stylesheets and HTML as they are written, so two cards of the same shape are not copies, and a pasted block is |
+| Duplicated code | [jscpd](https://github.com/kucherenko/jscpd), with names and literals taken out: a copy with every name changed is still a copy | The scripts the same way, with their `import` statements left out: one list of imports looks like any other. Stylesheets and HTML as they are written, so two cards of the same shape are not copies, and a pasted block is. The two mod pages are left out by name: their scripts write them in full, from one frame that is read as code |
 | Unused code | [vulture](https://github.com/jendrikseipp/vulture) | [Fallow](https://github.com/fallow-rs/fallow): a script that no page loads, an export that nothing imports, scripts that import each other in a circle. [ESLint](https://eslint.org/): a name inside a script that nothing uses, code that can never run. The page tests are read too |
 | Complexity and size | [ruff](https://github.com/astral-sh/ruff): a function's cyclomatic complexity is at most 10 | Fallow: cyclomatic complexity at most 10, cognitive complexity at most 15, and a script is at most 300 lines |
 | Suppression comments | A new one fails unless the owner has listed it in `.gates/suppressions-approved` | The same |

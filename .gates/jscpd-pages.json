@@ -1,5 +1,6 @@
 {
   "minTokens": 50,
   "minLines": 5,
+  "ignore": ["**/darktide/index.html", "**/valheim/index.html"],
   "format": ["markup", "css"]
 }
