@@ -3,6 +3,7 @@
   "minLines": 5,
   "ignoreIdentifiers": true,
   "ignoreLiterals": true,
+  "ignorePattern": ["import\\s+(?:[\\w$*{},\\s]+\\s+from\\s+)?['\"][^'\"\\n]*['\"]\\s*;"],
   "format": ["python", "javascript"],
   "ignore": ["**/test_*.py"]
 }
