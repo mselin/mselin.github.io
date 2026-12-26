@@ -35,6 +35,7 @@ extends = ":workspace"
 ".github/workflows" = "read"
 ".github/dependabot.yml" = "read"
 ".github/scripts/check_repo.py" = "read"
+".github/scripts/css_used.py" = "read"
 ".blast-radius-critical" = "read"
 ".htmlvalidate.json" = "read"
 

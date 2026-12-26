@@ -3,5 +3,6 @@
   "minLines": 5,
   "ignoreIdentifiers": true,
   "ignoreLiterals": true,
+  "format": ["python", "javascript"],
   "ignore": ["**/test_*.py"]
 }

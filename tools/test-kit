@@ -395,6 +395,7 @@ radius() { # path -> the label for a change to that path alone
 }
 HIGH=(AGENTS.md .claude/settings.json tools/blast-radius Makefile .github/workflows/ci.yml .blast-radius-critical)
 has .gates && HIGH+=(.gates/gates.conf .gates/suppressions-approved)
+has .github/scripts/css_used.py && HIGH+=(.github/scripts/css_used.py)
 # A repository with the oracle guard has an oracle, and the owner merges a change to it.
 has tools/oracle-guard-ci && HIGH+=(specs/1/spec.md tests/acceptance/test_1.py)
 for p in "${HIGH[@]}"; do
@@ -413,6 +414,7 @@ have() { command -v "$1" >/dev/null 2>&1; }
 gate_fixture() { # stack: in the current repository
   mkdir -p tools .gates && cp -R "$KIT/tools/gates" tools/
   cp "$KIT/.gates/jscpd.json" "$KIT/.gates/suppressions-approved" .gates/
+  if has .gates/jscpd-pages.json; then cp "$KIT/.gates/jscpd-pages.json" .gates/; fi
   if has .gates/vulture.toml; then cp "$KIT/.gates/vulture.toml" .gates/; fi
   printf 'GATE_STACKS="%s"\nGATE_SRC="src"\nGATE_FAST="dup complexity dead suppressions helpers"\n' "$1" > .gates/gates.conf
   printf 'src/util/\ntests/support/\n' > .gates/helper-dirs
@@ -470,6 +472,61 @@ def test_order():
 PY
 }
 pasted_copy() { sed -n '1,12p' src/util/text.py | sed 's/slugify_title/make_label_slug/' > "$1"; }
+page_block() {
+  cat <<'HTML'
+<nav aria-label="Main">
+  <a class="brand" href="#top">home</a>
+  <a href="#lab">lab</a>
+  <a href="#stack">stack</a>
+  <a href="#apps">apps</a>
+  <a href="#music">music</a>
+  <a href="#games">games</a>
+  <a href="#tools">tools</a>
+</nav>
+HTML
+}
+# A small site laid out like this one: a page, its stylesheet, and a script that imports a module.
+site_fixture() {
+  mkdir -p .github/scripts umber-devslops
+  printf 'def main():\n    return 1\n\n\nmain()\n' > .github/scripts/a.py
+  { printf '<!doctype html>\n<html lang="en">\n<head><title>A site</title><link rel="stylesheet" href="style.css"></head>\n<body>\n'
+    page_block
+    card_block First one two three
+    printf '<script type="module" src="script.js"></script>\n</body>\n</html>\n'; } > index.html
+  cat > style.css <<'CSS'
+.card { border: 1px solid #234; border-radius: 8px; padding: 1rem; background: #0b1018; }
+.card h3 { margin: 0 0 .5rem; font-size: 1.1rem; color: #e6edf3; }
+.card p { margin: 0 0 .75rem; color: #9fb0c0; line-height: 1.5; }
+.tags { display: flex; flex-wrap: wrap; gap: .4rem; }
+.tags a, .tags span { border: 1px solid #345; border-radius: 99px; padding: .1rem .6rem; }
+.brand { font-weight: 700; color: #3ddc97; text-decoration: none; }
+CSS
+  printf "import { greet } from './umber-devslops/greet.js';\n\ngreet(document.body);\n" > script.js
+  cat > umber-devslops/greet.js <<'JS'
+export function greet(where) {
+  const hour = new Date().getHours();
+  const words = [];
+  for (const part of ['good', hour < 12 ? 'morning' : 'evening']) {
+    if (part.length > 3) words.push(part);
+  }
+  where.dataset.greeting = words.join(' ');
+  return words.length;
+}
+JS
+}
+card_block() { # heading, then three words
+  cat <<HTML
+<div class="card">
+  <h3>$1</h3>
+  <p>What the card called $1 says, in words of its own: $2, $3 and $4.</p>
+  <div class="tags">
+    <a href="https://example.org/$2">$2</a>
+    <a href="https://example.org/$3">$3</a>
+    <span>$4</span>
+  </div>
+</div>
+HTML
+}
 renamed_copy() {
   cat > "$1" <<'PY'
 def to_cents(raw: str) -> int:
@@ -487,7 +544,7 @@ PY
 section "gates: static"
 holds "bash -n gates/lib.sh" bash -n "$KIT/tools/gates/lib.sh"
 holds "gates.conf is valid shell" bash -n "$KIT/.gates/gates.conf"
-holds "the duplication settings parse" jq empty "$KIT/.gates/jscpd.json"
+for settings in "$KIT"/.gates/*.json; do holds "$(basename "$settings") parses" jq empty "$settings"; done
 if has .gates/vulture.toml; then
   holds "the vulture settings parse" python3 -c "import tomllib,sys; assert tomllib.load(open(sys.argv[1],'rb'))['tool']['vulture']" "$KIT/.gates/vulture.toml"
 fi
@@ -530,6 +587,27 @@ def url_name(value: str, limit: int = 60) -> str:
     return dashed.strip("-")[:limit].rstrip("-")
 PY
   expect "helper rewritten from scratch: NOT caught (known limit)" 0 "$(gate dup)"
+  # Paths of its own for the duplication gate, and a second settings file for another way of reading.
+  mkrepo dup-pages python && py_fixture && page_block > src/one.html && commit base
+  mkdir pages && pasted_copy pages/labels.py
+  expect "copy outside GATE_SRC: passes"               0 "$(gate dup)"
+  echo 'GATE_DUP_SRC="src pages"' >> .gates/gates.conf
+  expect "GATE_DUP_SRC takes that path in: fails"      1 "$(gate dup)"
+  expect "  names the new location"                    yes "$(said 'pages/labels.py')"
+  rm pages/labels.py; page_block > pages/two.html
+  expect "markup is not read with the code's settings: passes" 0 "$(gate dup)"
+  if has .gates/jscpd-pages.json; then
+    echo 'GATE_DUP_CONFIGS=".gates/jscpd.json .gates/jscpd-pages.json"' >> .gates/gates.conf
+    expect "a second settings file reads it: fails"    1 "$(gate dup)"
+    expect "  names the new location"                  yes "$(said 'pages/two.html')"
+    page_block | sed -e 's/home/start/' -e 's/lab/shed/g' -e 's/stack/pile/g' -e 's/apps/programs/g' -e 's/music/songs/g' \
+      -e 's/games/play/g' -e 's/tools/kit/g' > pages/two.html
+    expect "the same shape with other words: passes"   0 "$(gate dup)"
+    pasted_copy pages/labels.py
+    expect "the first settings file still counts: fails" 1 "$(gate dup)"
+    echo 'GATE_DUP_CONFIGS=".gates/jscpd.json .gates/none.json"' >> .gates/gates.conf
+    expect "a settings file that is not there: fails"  1 "$(gate dup)"
+  fi
 else
   note "jscpd not installed: skipped"
 fi
@@ -658,18 +736,22 @@ else
 fi
 
 section "gates: this repository's settings"
-# The fast run takes the gates whose analyzer is installed. The full run fails one that has none.
-newrepo "$GT/live"; mkdir -p tools && cp -R "$KIT/tools/gates" tools/ && cp -R "$KIT/.gates" .
-for dir in $(bash -c '. "$1" && echo "$GATE_SRC $GATE_PY_DEAD_PATHS"' _ "$KIT/.gates/gates.conf"); do
-  mkdir -p "$dir" && printf 'def main():\n    return 1\n\n\nmain()\n' > "$dir/a.py"
+# A small site laid out like this one, under this repository's own gate settings. The fast run
+# takes the gates whose analyzers are installed. The full run fails one that has none.
+newrepo "$GT/live"; [ "$PWD" = "$GT/live" ] || exit 1
+mkdir -p tools && cp -R "$KIT/tools/gates" tools/ && cp -R "$KIT/.gates" .
+site_fixture
+for path in $(bash -c '. "$1" && echo "$GATE_SRC $GATE_PY_DEAD_PATHS ${GATE_DUP_SRC:-}"' _ "$KIT/.gates/gates.conf"); do
+  [ -e "$path" ] || mkdir -p "$path"
 done
 commit base
-for dir in $(bash -c '. "$1" && echo "$GATE_SRC"' _ "$KIT/.gates/gates.conf"); do echo "# touched" >> "$dir/a.py"; done
+echo "# touched" >> .github/scripts/a.py; echo "/* touched */" >> style.css
 expect "a harmless change passes the fast run, with whatever is installed" 0 "$(gate fast)"
+ANALYZERS="jscpd ruff vulture fallow eslint"
 bare=""
 IFS=: read -r -a path_dirs <<<"$PATH"
 for dir in "${path_dirs[@]}"; do
-  if [ -x "$dir/jscpd" ] || [ -x "$dir/ruff" ] || [ -x "$dir/vulture" ]; then continue; fi
+  for tool in $ANALYZERS; do [ -x "$dir/$tool" ] && continue 2; done
   bare+="${bare:+:}$dir"
 done
 if PATH=$bare command -v git >/dev/null 2>&1 && PATH=$bare command -v awk >/dev/null 2>&1; then
@@ -678,6 +760,66 @@ if PATH=$bare command -v git >/dev/null 2>&1 && PATH=$bare command -v awk >/dev/
   expect "  and says what is missing"                  yes "$(said 'not found')"
 else
   note "an analyzer shares its directory with git: skipped"
+fi
+
+section "gates: the pages (fallow, eslint, jscpd)"
+# The same small site. A finding of each kind is planted in it, and taken out again.
+missing=""
+for tool in $ANALYZERS; do have "$tool" || missing+=" $tool"; done
+if [ -z "$missing" ] && has .gates/fallow.json && has .gates/eslint.config.mjs; then
+  expect "every analyzer installed: the harmless change passes the full run" 0 "$(gate all)"
+  echo "export const orphan = 1;" > umber-devslops/orphan.js
+  expect "dead: a script that no page loads fails"     1 "$(gate dead)"
+  expect "  it is named"                               yes "$(said 'umber-devslops/orphan.js')"
+  rm umber-devslops/orphan.js
+  echo "export function spare() { return 1; }" >> umber-devslops/greet.js
+  expect "dead: an export that nothing imports fails"  1 "$(gate dead)"
+  expect "  it is named"                               yes "$(said 'spare')"
+  git checkout -q -- umber-devslops/greet.js
+  echo "function idle() { return 2; }" >> umber-devslops/greet.js
+  expect "dead: a function that nothing calls fails"   1 "$(gate dead)"
+  expect "  it is named"                               yes "$(said "'idle' is defined but never used")"
+  git checkout -q -- umber-devslops/greet.js
+  printf '// eslint-disable-next-line no-unused-vars\nfunction idle() { return 2; }\n' >> umber-devslops/greet.js
+  expect "dead: a comment that switches the rule off hides nothing" 1 "$(gate dead)"
+  expect "  the function is still named"                yes "$(said "'idle' is defined but never used")"
+  git checkout -q -- umber-devslops/greet.js
+  echo "import './again.js';" >> umber-devslops/greet.js; echo "import './greet.js';" > umber-devslops/again.js
+  expect "dead: two scripts that import each other fail" 1 "$(gate dead)"
+  expect "  as a circle"                               yes "$(said 'Circular dependencies')"
+  git checkout -q -- umber-devslops/greet.js; rm umber-devslops/again.js
+  echo 'export default [{ rules: { "no-such-rule": "error" } }];' > .gates/eslint.config.mjs
+  expect "dead: an ESLint that cannot read its settings fails the gate" 1 "$(gate dead)"
+  expect "  which says so"                             yes "$(said 'eslint failed')"
+  git checkout -q -- .gates
+  { echo "export function tangled(a, b, c) {"
+    for n in a b c; do for v in 1 2 3 4; do echo "  if ($n === $v) return $v;"; done; done
+    echo "  return 0;"; echo "}"; } >> umber-devslops/greet.js
+  expect "complexity: a function over the limit fails" 1 "$(gate complexity)"
+  expect "  it is named"                               yes "$(said 'tangled')"
+  git checkout -q -- umber-devslops/greet.js
+  echo "import './long.js';" >> umber-devslops/greet.js
+  for n in $(seq 1 310); do echo "export const n$n = $n;"; done > umber-devslops/long.js
+  expect "complexity: a script over the size limit fails" 1 "$(gate complexity)"
+  expect "  it is named"                               yes "$(said 'umber-devslops/long.js')"
+  git checkout -q -- umber-devslops/greet.js; rm umber-devslops/long.js
+  sed -e 's/greet/salute/' -e 's/where/target/g' -e 's/hour/clock/g' -e 's/words/said/g' -e 's/part/bit/g' \
+    umber-devslops/greet.js > umber-devslops/salute.js
+  expect "dup: a script copied with every name changed fails" 1 "$(gate dup)"
+  expect "  reported as renamed"                       yes "$(said 'javascript, renamed')"
+  rm umber-devslops/salute.js
+  page_block > umber-devslops/index.html
+  expect "dup: markup pasted into another page fails"  1 "$(gate dup)"
+  expect "  it is named"                               yes "$(said 'umber-devslops/index.html')"
+  card_block Second four five six > umber-devslops/index.html
+  expect "dup: a card of the same shape with other words passes" 0 "$(gate dup)"
+  rm umber-devslops/index.html; cp style.css umber-devslops/style.css
+  expect "dup: rules pasted into another stylesheet fail" 1 "$(gate dup)"
+  expect "  it is named"                               yes "$(said 'umber-devslops/style.css')"
+  rm umber-devslops/style.css
+  expect "with everything taken out again: passes"     0 "$(gate all)"
+else
+  note "not installed:${missing:- the settings for the pages}: skipped"
 fi
 
 if has tools/path-guard-ci; then

@@ -16,10 +16,11 @@ through `CLAUDE.md`, Codex reads it directly.
   the repository checks. A hook runs it before a session stops. `make check-full` adds the HTML validator,
   shellcheck, the tests of the hooks and tools, and the pages in a browser, as CI does. Run `make check-pages`
   before pushing a change to a page or its script: no hook runs it.
-- **Gates.** A change to the scripts under `.github/scripts/` may not add duplicated code, unused code or a
-  function over the complexity limit. Search for an existing helper before writing one. `make check-fast` runs
-  the gates whose analyzer is installed, and CI runs them all. A suppression comment, `# noqa` for one, needs
-  the owner's approval in `.gates/suppressions-approved`.
+- **Gates.** A change to the scripts under `.github/scripts/`, or to a page's script, stylesheet or HTML, may
+  not add duplicated code, unused code, a function over the complexity limit or a script over 300 lines. Search
+  for an existing helper before writing one. `make check-fast` runs the gates whose analyzers are installed, and
+  CI runs them all. A suppression comment, `# noqa` for one, needs the owner's approval in
+  `.gates/suppressions-approved`.
 - **Specs.** Work that needs one has `specs/<id>/spec.md` with numbered acceptance criteria. The tests in
   `tests/acceptance/` are the oracle for a spec: they merge first, in a pull request of their own, and the
   implementation does not change them. The three jobs have a role each: `test-author`, `implementer` and

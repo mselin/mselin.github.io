@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Tests of the scripts, the pages match their data, links, data files and private details
+      - name: Tests of the scripts, the pages match their data, unused styles, links, data files and private details
         env:
           PRIVATE_TERMS: ${{ secrets.PRIVATE_TERMS }}
         run: make check-fast
@@ -82,7 +82,7 @@ jobs:
       - name: Tests of the hooks and tools
         run: make check-kit
       # A pull request is judged against the commit it branched from, a push against the commit before it.
-      - name: "Gates: no new duplication, unused code, over-complex function or suppression"
+      - name: "Gates: no new duplication, unused code, over-complex function, over-long module or suppression"
         env:
           BASE_REF: ${{ github.base_ref }}
         run: |
