@@ -4,13 +4,17 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Once a week as well: a vulnerability can become known in a package that no change touched.
+  schedule:
+    - cron: "17 5 * * 1"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# The weekly run is in a group of its own, so that it does not cancel the run of a push to main.
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.event_name == 'schedule' && 'weekly-' || '' }}${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -62,11 +66,11 @@ jobs:
         run: make check-pages
 
   # The agents' guardrails: the hooks and tools in tools/, the gates, and what a pull request may touch.
-  # The analyzers come from PyPI and npm, so this job has no secret either.
+  # The analyzers come from PyPI and npm, Syft and Grype from GitHub, so this job has no secret either.
   guards:
     name: Guard checks
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -77,6 +81,11 @@ jobs:
           node-version: 22
       - name: Install the gates' analyzers
         run: make gates-tools
+      # For the tests of tools/deps-scan, which scan made-up directories.
+      - name: Install Syft and Grype
+        run: |
+          make deps-tools
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: shellcheck on the hooks and tools
         run: make check-shell
       - name: Tests of the hooks and tools
@@ -125,12 +134,41 @@ jobs:
             echo "::notice title=Blast radius high::This pull request touches a guardrail or the oracle: the owner merges it."
           fi
 
+  # Known vulnerabilities in what the jobs above install from npm and PyPI, and in the actions these
+  # workflows use. Syft lists them, Grype matches the list against its database, which it downloads.
+  # The packages are only unpacked here, never run, and the job has no secret.
+  deps:
+    name: Dependency scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - name: Install Syft and Grype
+        run: |
+          make deps-tools
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: "Known vulnerabilities: high or critical, with a fixed release"
+        run: make check-deps
+      - name: Keep the list of packages (SBOM, CycloneDX)
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: .deps/sbom.cdx.json
+          include-hidden-files: true
+          if-no-files-found: ignore
+
   # The one check that branch protection requires, so jobs can be added or renamed
   # above without touching the repository settings.
   ok:
     name: All checks passed
     if: always()
-    needs: [site, repo, pages, guards]
+    needs: [site, repo, pages, guards, deps]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

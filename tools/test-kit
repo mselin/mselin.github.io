@@ -38,11 +38,22 @@ has()     { [ -e "$KIT/$1" ]; }
 newrepo() { # dir: an empty repository on branch main, with an identity for commits
   mkdir -p "$1" && cd "$1" && git init -q -b main && git config user.email t@t && git config user.name t
 }
+have() { command -v "$1" >/dev/null 2>&1; }
+path_without() { # programs...: PATH without the directories that hold one of them
+  local dir tool kept=""
+  IFS=: read -r -a path_dirs <<<"$PATH"
+  for dir in "${path_dirs[@]}"; do
+    for tool in "$@"; do [ -x "$dir/$tool" ] && continue 2; done
+    kept+="${kept:+:}$dir"
+  done
+  echo "$kept"
+}
 
 SCRIPTS=()
 for s in "$KIT"/tools/hooks/*.sh "$KIT"/tools/ticket "$KIT"/tools/path-guard-ci "$KIT"/tools/oracle-guard-ci \
          "$KIT"/tools/blast-radius "$KIT"/tools/lint-file "$KIT"/tools/test-kit "$KIT"/tools/hotspots \
-         "$KIT"/tools/gates/run "$KIT"/tools/gates/introduced "$KIT"/docs/agentic-coding/apply; do
+         "$KIT"/tools/gates/run "$KIT"/tools/gates/introduced "$KIT"/tools/deps-scan "$KIT"/tools/fetch-release \
+         "$KIT"/docs/agentic-coding/apply; do
   [ -f "$s" ] && SCRIPTS+=("$s")
 done
 
@@ -408,7 +419,6 @@ done
 if has tools/gates/run; then
 GT=$TMP/gates; mkdir -p "$GT"
 export GATE_CACHE=$GT/cache
-have() { command -v "$1" >/dev/null 2>&1; }
 # The fixtures keep their code in src/, whatever this repository's .gates/gates.conf says: they
 # get this repository's gate scripts and analyzer settings, and a gates.conf of their own.
 gate_fixture() { # stack: in the current repository
@@ -748,12 +758,8 @@ commit base
 echo "# touched" >> .github/scripts/a.py; echo "/* touched */" >> style.css
 expect "a harmless change passes the fast run, with whatever is installed" 0 "$(gate fast)"
 ANALYZERS="jscpd ruff vulture fallow eslint"
-bare=""
-IFS=: read -r -a path_dirs <<<"$PATH"
-for dir in "${path_dirs[@]}"; do
-  for tool in $ANALYZERS; do [ -x "$dir/$tool" ] && continue 2; done
-  bare+="${bare:+:}$dir"
-done
+# shellcheck disable=SC2086  # one word to a program
+bare=$(path_without $ANALYZERS)
 if PATH=$bare command -v git >/dev/null 2>&1 && PATH=$bare command -v awk >/dev/null 2>&1; then
   expect "no analyzer installed: the fast run still passes" 0 "$(PATH=$bare gate fast)"
   expect "no analyzer installed: the full run fails"   1 "$(PATH=$bare gate all)"
@@ -831,6 +837,65 @@ echo '# human' >> .gates/gates.conf && commit "human edit"
 holds "human commit that edits .gates/: accepted" quiet "$KIT/tools/path-guard-ci" HEAD~1..HEAD
 fi
 cd "$KIT" || exit 1
+fi
+
+if has tools/fetch-release; then
+section "fetch-release"
+REL=$TMP/releases/acme/tool/releases/download/v1.2.3; mkdir -p "$REL" "$TMP/tool-src"
+printf '#!/bin/sh\necho tool 1.2.3\n' > "$TMP/tool-src/tool"
+tar -czf "$REL/tool_1.2.3_linux_amd64.tar.gz" -C "$TMP/tool-src" tool
+sum=$(sha256sum "$REL/tool_1.2.3_linux_amd64.tar.gz" | cut -d' ' -f1)
+other=$(printf 'x' | sha256sum | cut -d' ' -f1)
+fetch() { RELEASE_BASE=file://$TMP/releases "$KIT/tools/fetch-release" "$@" >"$TMP/fetch.out" 2>&1; echo $?; }
+expect "too few arguments: usage error"             64 "$(fetch acme/tool 1.2.3)"
+if [ "$(uname -s)-$(uname -m)" = "Linux-x86_64" ]; then
+  expect "an archive with the hash given: installed" 0 "$(fetch acme/tool 1.2.3 "$sum" "$TMP/bin-a")"
+  expect "  as a program that runs"                  "tool 1.2.3" "$("$TMP/bin-a/tool" 2>&1)"
+  expect "an archive with another hash: refused"     1 "$(fetch acme/tool 1.2.3 "$other" "$TMP/bin-b")"
+  fails  "  nothing is installed"                    test -e "$TMP/bin-b/tool"
+  holds  "  and it says which hash the archive has"  grep -q "$sum" "$TMP/fetch.out"
+  expect "a version that is not there: fails"        1 "$(fetch acme/tool 9.9.9 "$sum" "$TMP/bin-c")"
+  fails  "  nothing is installed"                    test -e "$TMP/bin-c/tool"
+else
+  expect "not Linux on x86_64: refused"              3 "$(fetch acme/tool 1.2.3 "$sum" "$TMP/bin-a")"
+fi
+fi
+
+if has tools/deps-scan; then
+section "deps-scan"
+# Made-up directories. Syft reads a package's name and version from its package.json, and an
+# action's from the workflow: nothing is downloaded but Grype's database.
+# The packages are where `make check-deps` puts them: node_modules at the top is someone's own, and not read.
+DS=$TMP/deps; MODS=.deps/npm/node_modules
+mkdir -p "$DS/empty" "$DS/fine/$MODS/kit-test-made-up" "$DS/old/$MODS/lodash" "$DS/own/node_modules/lodash" \
+         "$DS/action/.github/workflows"
+printf '{"name":"kit-test-made-up","version":"1.0.0"}\n' > "$DS/fine/$MODS/kit-test-made-up/package.json"
+printf '{"name":"lodash","version":"4.17.20"}\n' | tee "$DS/old/$MODS/lodash/package.json" > "$DS/own/node_modules/lodash/package.json"
+printf 'on: push\njobs:\n  a:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: tj-actions/changed-files@a284dc1814e3fd07f2e34267fc8f81227ed29fb8 # v45.0.7\n' \
+  > "$DS/action/.github/workflows/ci.yml"
+scan() { "$KIT/tools/deps-scan" "$DS/$1" "$DS/$1.json" >"$DS/out" 2>&1; echo $?; }
+"$KIT/tools/deps-scan" "$DS/fine" >/dev/null 2>&1; expect "too few arguments: usage error" 64 $?
+nosyft=$(path_without syft grype)
+if PATH=$nosyft command -v python3 >/dev/null 2>&1; then
+  expect "Syft and Grype not installed: the scan cannot be done" 3 "$(PATH=$nosyft scan fine)"
+  holds  "  and it says what is missing"               grep -q 'not found' "$DS/out"
+fi
+if have syft && have grype; then
+  if quiet grype db update; then
+    expect "a package with no known vulnerability: passes" 0 "$(scan fine)"
+    holds  "  the list is written"                     grep -q 'kit-test-made-up' "$DS/fine.json"
+    expect "a package with a known one, fixed since: fails" 1 "$(scan old)"
+    holds  "  it is named, with the release that has the fix" grep -Eq '^lodash +4\.17\.20 +4\.' "$DS/out"
+    expect "an action with a known one: fails"         1 "$(scan action)"
+    holds  "  it is named"                             grep -q '^tj-actions/changed-files ' "$DS/out"
+    expect "a directory with no package: the scan cannot judge" 3 "$(scan empty)"
+    expect "  nor one with only node_modules at the top"   3 "$(scan own)"
+  else
+    note "Grype's database could not be downloaded: skipped"
+  fi
+else
+  note "syft or grype not installed: skipped"
+fi
 fi
 
 if has tools/hotspots; then

@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+# Lists the packages in a directory and fails on one with a known vulnerability.
+#
+# Syft writes the list, a software bill of materials, as CycloneDX JSON. Grype matches the list
+# against its database of advisories, which it downloads. The settings are the repository's:
+# .gates/syft.yaml for what counts as a package, .gates/grype.yaml for what fails and for the
+# exceptions the owner has made.
+#
+# A list with nothing in it fails too. It means that nothing was looked at, not that all is well.
+#
+# usage: tools/deps-scan <directory> <file for the list>
+# exit: 0 nothing to fail on, 1 a vulnerability, 3 the scan could not be done, 64 wrong arguments
+set -u
+
+if [ $# -ne 2 ]; then
+  echo "usage: tools/deps-scan <directory> <file for the list>" >&2
+  exit 64
+fi
+dir=$1; sbom=$2
+settings=$(cd "$(dirname "$0")/.." && pwd)/.gates
+
+for tool in syft grype; do
+  if ! command -v "$tool" >/dev/null 2>&1; then
+    echo "deps-scan: $tool not found. \`make deps-tools\` installs it." >&2
+    exit 3
+  fi
+done
+
+mkdir -p "$(dirname "$sbom")"
+if ! syft scan "dir:$dir" -c "$settings/syft.yaml" -q -o "cyclonedx-json=$sbom"; then
+  echo "deps-scan: syft could not list $dir" >&2
+  exit 3
+fi
+# The list also names the files that each package was read from. Those are not packages.
+count=$(python3 -c 'import json, sys
+print(sum(part.get("type") != "file" for part in json.load(open(sys.argv[1])).get("components", [])))' "$sbom") || exit 3
+if [ "$count" = 0 ]; then
+  echo "deps-scan: syft found no package in $dir, so there is nothing to judge." >&2
+  exit 3
+fi
+echo "deps-scan: $count packages listed in $sbom"
+
+grype "sbom:$sbom" -c "$settings/grype.yaml" -q
+case $? in
+  0) echo "deps-scan: no known vulnerability that fails the scan" ;;
+  2) echo "deps-scan: move to a release that has the fix. An exception is the owner's to make, in .gates/grype.yaml."
+     exit 1 ;;
+  *) echo "deps-scan: grype failed, so the scan cannot judge." >&2
+     exit 3 ;;
+esac
