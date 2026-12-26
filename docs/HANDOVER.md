@@ -94,19 +94,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
   portal's header). A change to one of them makes it a new clone, and the gate fails: step 4 removes them.
   The mod pages' shared parts will still be the same text in two generated files, so step 4 also has to
   say how the gate reads generated pages.
-- `tools/lint-file` and `tools/test-kit` here are now ahead of the copies in mselin/mselin (the `.cjs` and
-  `.mjs` kinds). Step 6 brings them level.
-- The scan lists about a hundred packages and three actions. Grype's database is 4 GB unpacked, from
-  `grype.anchore.io`. Syft reads an action's version from the comment after its pinned commit, and takes
-  npm packages from a lock file only, so `.gates/syft.yaml` adds the cataloguer for installed packages.
-- `tools/deps-scan` exits 3, not 0, when it cannot judge: Syft or Grype missing, no package found, no
-  database. Grype refuses a database more than five days old.
-- A new version of Syft or Grype needs its new SHA-256 in the `Makefile`, from the release's checksums.
-- The cool-down, in the `Makefile`: `npm_config_before` is the day `COOLDOWN_DAYS` ago, and npm and npx
-  resolve nothing released on that day or later. `COOLDOWN_FLOOR` is the exception, and lets in
-  everything released before it. pip and pipx have no date limit: the Python tools, Syft and Grype are
-  exact versions, checked by hand.
-- Dependabot's `cooldown` holds version updates only, and is three days when it is not set.
+- The scan and the cool-down are described in the README ("Known vulnerabilities", "Upgrades"). Not there:
+  a new version of Syft or Grype needs its new SHA-256 in the `Makefile`, and pip and pipx have no date
+  limit, so the Python tools are exact versions, checked by hand.
 
 ## Changes
 
