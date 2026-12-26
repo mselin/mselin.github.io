@@ -38,24 +38,27 @@ One pull request per line. The owner merges the ones marked so: they change the 
       Status: merged, pull request 69; in mselin/mselin, its pull request 24.
 3. `umber-devslops/portal/script.js` (847 lines, nine services in one function) becomes an entry module, a
    module per service and shared helpers. Check: the page tests pass unchanged.
-   Status: branch `portal-modules`, in a pull request on top of pull request 72 (`gate-dup-imports`),
-   which leaves import statements out of the duplication gate and is the owner's to merge.
-4. `umber-devslops/landing.js` and `script.js` in the same style; the stylesheets split by page part, unused
-   selectors removed; the mod pages' shared head and footer written by their generator. Check: the page
-   tests, html-validate, and the duplication report has no HTML clone left.
+   Status: merged, pull requests 72 (the gate's setting for imports) and 73.
+4. The rest of the pages. Check for all of it: the page tests pass unchanged, html-validate passes, and the
+   duplication report has no HTML clone left.
+   a. `umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's.
+      Status: branch `page-modules`, in a pull request.
+   b. The stylesheets: a page loads what its own parts need and no other page's; unused rules removed.
+   c. The mod pages written in full by their generator, so that their shared head and footer have one
+      source. The pages stay the same byte for byte.
+   d. The duplication gate leaves out a page that a generator writes in full: `--check` already proves
+      such a page holds nothing else. **Owner merges.**
+   e. The icons that the product page and the demo both hold, in one file that both use.
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
-   Status: the two mod pages' scripts, `modpage.py`, `games.py` and `kit_zip.py` are merged, pull
-   request 74. `check_repo.py`, with tests it did not have, is pull request 75 (`guard-scripts-literate`),
-   for the owner. `css_used.py` was in that order already.
+   Status: merged, pull requests 74 (the generators) and 75 (`check_repo.py`, with tests it did not have).
    c. The cool-down: nothing is taken into use before it is seven days old, a security fix excepted.
       Check: a tool named at a newer release fails to install, and installs with the floor set.
       **Owner merges.** Status: merged, pull request 70; in mselin/mselin, its pull request 25.
 6. The same for the three scripts of mselin/mselin, with its gates' runner brought level.
-   Status, all in mselin/mselin: `profile_games.py` and `games_table.py` are merged, its pull request 27.
-   `check_repo.py` with tests is its pull request 28, and the runner is its pull request 29: both for the
-   owner.
+   Status: merged in mselin/mselin, its pull requests 27 (the generators), 28 (`check_repo.py`) and 29
+   (the runner).
 
 ## Established
 
@@ -102,16 +105,15 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 - Steps 1 to 2c, merged: pull requests 64, 65, 67, 68, 69 and 70 here, 24 and 25 in mselin/mselin. What
   each added is in the README and in its commit message.
-- Step 3, branch `portal-modules`: the modules in `umber-devslops/portal/`, and `index.html` there loads
-  `script.js` as a module. Branch `gate-dup-imports`, pull request 72: `ignorePattern` in
-  `.gates/jscpd.json`, with its cases in `tools/test-kit`.
-- Step 5, merged, pull request 74: the five scripts in the order that explains them, `main` first. What a
-  mod page writes around its rows is `modpage.parts`, and `modpage.for_game` gives a script its
-  `markers`, `taken` and `write`.
-- Step 6, in mselin/mselin: pull request 27, merged, has the two generators in that order, with
-  `play_snake` (complexity 19) split into `steer`, `moves`, `eat`, `drift` and `move_head` on one dict of
-  the game's state. Pull request 29 copies `tools/gates/run`, `tools/lint-file` and `tools/test-kit` from
-  this repository's `main`, with the package's corrected runner and `format` in `.gates/jscpd.json`.
+- Step 3, merged: the modules in `umber-devslops/portal/`; `ignorePattern` in `.gates/jscpd.json`.
+- Step 5, merged: the five generators with `main` first, `modpage.parts` and `modpage.for_game`;
+  `check_repo.py` with `check_file`, and `test_check_repo.py`.
+- Step 6, merged in mselin/mselin: its two generators the same way, with `play_snake` split into
+  functions on one dict of the game's state; `check_repo.py` with tests; `tools/gates/run`,
+  `tools/lint-file` and `tools/test-kit` copied from this repository.
+- Step 4a, branch `page-modules`: `landing.js` is an entry module for `bill.js`, `questions.js` and
+  `sales.js`; `dom.js` moved up to `umber-devslops/`, where both pages import it; the home page's
+  `script.js` stays a plain script, so that the home page does the same from disk.
 
 ## Verification
 
@@ -119,24 +121,19 @@ Steps 1 to 2c, merged: the page tests caught 122 of 123 deliberate breaks of the
 Established). In `tools/test-kit` a planted finding of each kind fails its gate, an old package or action
 fails the scan, and a tool named at a release under seven days old fails to install.
 
-Step 3, on its branch: `make check-pages` passes 219 of 219, with the tests unchanged. A walk of 141
-actions through every service was recorded on `main` and on the branch, with four seeds for the random
-draws: the document, the focus, the scroll position and the form values are the same after every action.
-With two services started in the other order, the walk differs. Every literal of the old script is in
-the modules. `make check-fast`, `make check-html` and `make gates-all` pass, the last with the setting of
-pull request 72; without it, it fails on four pairs of import lists and nothing else.
+Step 3, merged: the page tests pass unchanged. A walk of 141 actions through every service, with four
+seeds for the random draws, shows the same page after every action as before the rewrite. The published
+portal loads its 18 modules and works.
 
-Step 5, merged: the unit tests pass unchanged, 61 of 61, and the four `--check` runs pass. Old and new
-scripts were also run on made-up lists (no mods, all enabled, none enabled, names with `&`, `<` and
-quotes): 64 outputs, all the same. With "0 not enabled" left out on the Darktide page as well, that
-comparison differs and the unit tests do not: no test holds that line.
+Steps 5 and 6, merged: old and new scripts write the same pages, and play the same 210 Snake games and
+25 games of Life move for move. `check_repo.py` has nine tests in each repository; they pass on the old
+script too, and each of fifteen deliberate breaks fails one. No test holds the Darktide page's "0 not
+enabled".
 
-Step 5, pull request 75: nine new tests run `check_repo.py` in a small repository each, and pass on the
-script as it was and as it is. Fifteen deliberate breaks of the script each fail at least one.
-
-Step 6: 210 Snake games and 25 games of Life, with step limits that reach every path, are the same move
-for move and draw the same pictures with the old and the new script. After the merge the workflow that
-plays and publishes the pictures ran and passed. `tools/test-kit` there passes 252 with the runner level.
+Step 4a, on its branch: a recording of the product page (the sliders, the questions, the sales chat) and
+of the home page (what it types, every tenth of a second for two minutes, with and without motion) is
+the same as on `main`, and differs with one deliberate change. The portal's walk is still the same. The
+page tests pass unchanged, 219 of 219. `make check-fast`, `make gates-all`, `make check-html` pass.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
@@ -154,11 +151,10 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Four pull requests wait for the owner: here 72 (the gate's setting) and 75 (`check_repo.py`), in
-mselin/mselin 28 (`check_repo.py`) and 29 (the runner). When 72 is merged, GitHub moves the pull request
-of `portal-modules` (73) to `main`: check that `tools/blast-radius origin/main...HEAD` prints `low` and
-that its checks pass, and merge it. Then step 4, the only step left, on a branch from `main`, starting
-with a recording of what each page shows, as in step 3.
+Step 4b, on a branch from `main` once 4a is merged: the stylesheets. Find, for each rule of `style.css`
+and `umber-devslops/style.css`, which pages use it; move what only one page uses into a stylesheet that
+only that page loads. Before the first edit, take full-page screenshots of every page at two widths, and
+compare them afterwards: a recording of the document does not show a lost rule.
 
 ## Subagent files
 

@@ -7,9 +7,9 @@
 // service: each is a module of its own, opens by saying what it gets wrong on purpose, and names
 // what it borrows from the others.
 //
-// What the services share: dom.js finds and builds elements, chance.js is every surprise, words.js
-// and clock.js are a few lines each, toast.js is the status line, and stats.js the two numbers on
-// the Overview that every service adds to.
+// What the services share: chance.js is every surprise, words.js and clock.js are a few lines each,
+// toast.js is the status line, and stats.js the two numbers on the Overview that every service adds
+// to. ../dom.js finds and builds elements, for the product page as well.
 import { showFirst, startViews } from './views.js';
 import { startWho } from './who.js';
 import { startOverview } from './overview.js';

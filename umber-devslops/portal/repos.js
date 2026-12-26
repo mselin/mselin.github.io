@@ -6,7 +6,7 @@
 //
 // The files are the made-up texts at the end of this module, kept in the page's memory and changed
 // by every save.
-import { $, button, make, pill, reveal, row } from './dom.js';
+import { $, button, make, pill, reveal, row } from '../dom.js';
 import { between, pick } from './chance.js';
 import { inText, thousands } from './words.js';
 import { toast } from './toast.js';

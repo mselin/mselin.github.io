@@ -4,7 +4,7 @@
 // One run at a time. A run writes its log line by line, with a pause before each; at the last stage
 // it asks for approval and takes silence for a yes. Cancelling does not stop it: it hurries it. A
 // run can also be started from elsewhere, by a completed pull request or by Slopilot.
-import { $, button, pill, reveal, row, scrollDown } from './dom.js';
+import { $, button, pill, reveal, row, scrollDown } from '../dom.js';
 import { between, pick } from './chance.js';
 import { inText } from './words.js';
 import { wait } from './clock.js';

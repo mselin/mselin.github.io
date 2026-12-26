@@ -4,7 +4,7 @@
 // A sentence is tried against the orders below, from the top, and the first whose words it contains
 // decides. Four of them do something elsewhere on the page: start a pipeline, create work items,
 // remove a test. The rest only talk. The last one matches anything.
-import { $, make, reveal, scrollDown } from './dom.js';
+import { $, make, reveal, scrollDown } from '../dom.js';
 import { pick } from './chance.js';
 import { cover } from './stats.js';
 import { generate, generateFrom } from './boards.js';

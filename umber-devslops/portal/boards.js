@@ -8,7 +8,7 @@
 // it finds, a saved title is improved, and a deleted item comes back twice.
 //
 // Read the board first, then the dialog. Slopilot's chat makes items too, with generate().
-import { $, button, make, reveal, scrollDown } from './dom.js';
+import { $, button, make, reveal, scrollDown } from '../dom.js';
 import { pick } from './chance.js';
 import { count, inText } from './words.js';
 import { wait } from './clock.js';

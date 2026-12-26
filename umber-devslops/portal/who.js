@@ -1,6 +1,6 @@
 // Who you are. Nobody checks: the button in the header signs you in as somebody else, and from then on
 // that name is on your commits, your comments and your pipeline runs.
-import { $, reveal } from './dom.js';
+import { $, reveal } from '../dom.js';
 import { pick } from './chance.js';
 import { inText } from './words.js';
 import { toast } from './toast.js';

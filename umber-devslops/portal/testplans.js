@@ -3,7 +3,7 @@
 //
 // The table in the page is the list: there is no other record of the tests. Search and Slopilot ask
 // for their names, and Slopilot removes one when it is asked to test something.
-import { $, giveBack, pill, reveal, row } from './dom.js';
+import { $, giveBack, pill, reveal, row } from '../dom.js';
 import { between, pick } from './chance.js';
 import { count } from './words.js';
 import { wait } from './clock.js';
