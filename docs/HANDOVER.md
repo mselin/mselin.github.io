@@ -45,6 +45,8 @@ One pull request per line. The owner merges the ones marked so: they change the 
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
+   Status: the two mod pages' scripts, `modpage.py`, `games.py` and `kit_zip.py` are done, on branch
+   `python-literate`. `check_repo.py` and `css_used.py` are left, for a pull request the owner merges.
    c. The cool-down: nothing is taken into use before it is seven days old, a security fix excepted.
       Check: a tool named at a newer release fails to install, and installs with the floor set.
       **Owner merges.** Status: branch `upgrade-cooldown`, on top of `deps-scan`, in a pull request for
@@ -109,6 +111,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - Step 2c, branch `upgrade-cooldown`: `COOLDOWN_DAYS`, `COOLDOWN_FLOOR` and `make cooldown-date` in the
   `Makefile`, Fallow at 3.59.0, `cooldown` in `.github/dependabot.yml`, "Upgrades" in `AGENTS.md` and the
   README, tests in `tools/test-kit`.
+- Step 5, branch `python-literate`: the five scripts in the order that explains them, `main` first. What a
+  mod page writes around its rows is `modpage.parts`, and `modpage.for_game` gives a script its
+  `markers`, `taken` and `write`.
 
 ## Verification
 
@@ -131,6 +136,12 @@ Step 2c, on its branch, with the npm tools installed under the cool-down: `make 
 `make check-shell`, `make gates-all`, `make check-html` and `make check-deps` pass, and `tools/test-kit`
 passes 388 checks. `make check-deps` with Fallow named at 4.0.1 fails in npm; with
 `COOLDOWN_FLOOR=2026-12-25` as well, it passes.
+
+Step 5, on its branch: the unit tests pass unchanged, 61 of 61, and the four `--check` runs pass, so the
+pages written are the same byte for byte. Old and new scripts were also run on made-up lists (no mods, all
+enabled, none enabled, names with `&`, `<` and quotes): 64 outputs, all the same. With "0 not enabled" left
+out on the Darktide page as well, that comparison differs and the unit tests do not: no test holds that
+line. `make check-fast` and `make gates-all` pass.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
