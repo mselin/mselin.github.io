@@ -42,12 +42,14 @@ One pull request per line. The owner merges the ones marked so: they change the 
 4. The rest of the pages. Check for all of it: the page tests pass unchanged, html-validate passes, and the
    duplication report has no HTML clone left.
    a. `umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's.
-      Status: branch `page-modules`, in a pull request.
+      Status: merged, pull request 76.
    b. The stylesheets: a page loads what its own parts need and no other page's; unused rules removed.
+      Status: Umber DevSlops on branch `umber-styles`, in a pull request. The home page's and the mod
+      pages' wait for d: a new stylesheet beside `style.css` has to be named in the gates' settings.
    c. The mod pages written in full by their generator, so that their shared head and footer have one
       source. The pages stay the same byte for byte.
-   d. The duplication gate leaves out a page that a generator writes in full: `--check` already proves
-      such a page holds nothing else. **Owner merges.**
+   d. The gates' settings: the duplication gate leaves out a page that a generator writes in full
+      (`--check` already proves such a page holds nothing else), and reads `home.css`. **Owner merges.**
    e. The icons that the product page and the demo both hold, in one file that both use.
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
@@ -62,78 +64,58 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 ## Established
 
-- Measured on `main` before the rewrite: the pages' JavaScript was 947 lines in three files, with no
-  function over complexity 9 and no clone; the HTML has four clones (41 lines), mostly between the mod pages.
 - Fallow finds an unused file and an unused export from a page's `<script type="module">`, with no build,
-  but not an unused local function; ESLint does. Releases 3.59.0 and 4.0.1 give the same results; the
-  `Makefile` names 3.59.0, and 4.0.1 is seven days old on 2026-12-31.
+  but not an unused local function; ESLint does. The `Makefile` names Fallow 3.59.0; 4.0.1 gives the same
+  results and is seven days old on 2026-12-31.
 - A page test serves the pages from the checkout through Playwright's request routing: no server, no
-  port. The harness is `tests/acceptance/pages/site.cjs`; `SITE_ROOT=<directory>` runs the tests against
-  another copy of the site, which is how they are tried against a script broken on purpose.
-- The spec ends with "Known, and not tested": what the pages do today that no test checks. Step 3 keeps
-  those too.
-- One deliberate break has no effect a visitor could see, so no test can catch it: without the script's
-  `$('item-heading').focus()` the browser's `showModal()` still puts the focus on that heading.
-- The pages' content security policy is `script-src 'self'`, which lets same-origin modules load.
-- The gates are described in the README. Fallow takes no options from a `fallow.json` at the root: the
-  file is given with `--config`, which the gate runner does. It does not read `.gates/`, so the ESLint
-  files there are not "unused files". A value at a limit passes.
-- The portal's script is 18 modules in `umber-devslops/portal/`, the largest 262 lines (`boards.js`).
-  `script.js` starts the services by calling them in the page's order. That order is part of what the page
-  does: it decides the order of the random draws. Importing a service does nothing by itself, because
-  modules run in the order of their dependencies, which is not the page's.
-- A service gets what it needs from another through a named export (`boardItems()`, `fileNames()`,
-  `isRunning()`), and the imports make no circle: search and Slopilot read the services, and
-  boards → repos → pipelines.
-- A module script does not load from `file://`. Opened from disk, the portal looks as it does without
-  its script; the README says so.
+  port. `SITE_ROOT=<directory>` runs the tests against another copy of the site, which is how they are
+  tried against a script broken on purpose. The spec ends with "Known, and not tested".
+- The gates are described in the README. Fallow takes its options with `--config`, which the runner
+  gives. A value at a limit passes.
+- A page's script is an entry module that starts its parts in the page's order, and that order is part
+  of what the portal does: it decides the order of the random draws. A service gets what it needs from
+  another through a named export, and the imports make no circle.
+- A module script does not load from `file://`: opened from disk, the two Umber DevSlops pages look as
+  they do without script. The home page's script is a plain script for that reason.
 - With names and literals taken out, jscpd reads any seven import statements as a copy of any other
-  seven. `ignorePattern` in `.gates/jscpd.json` leaves import statements out (pull request 72). Five
-  one-line calls of one shape in a row (`$('id').addEventListener('event', name);`) are a copy of
-  themselves one line down as well: that is settled in the code, by keeping such runs to four.
+  seven: `ignorePattern` in `.gates/jscpd.json` leaves them out. Five one-line calls of one shape in a
+  row are a copy of themselves one line down: keep such runs to four.
 - `css_used.py` reads every stylesheet in full on each run, and follows a script's imports. A class name
   that a script puts together while the page runs is not found.
-- The four HTML clones are still there (the two mod pages' head and footer, the product page's and the
-  portal's header). A change to one of them makes it a new clone, and the gate fails: step 4 removes them.
-  The mod pages' shared parts will still be the same text in two generated files, so step 4 also has to
-  say how the gate reads generated pages.
-- The scan and the cool-down are described in the README ("Known vulnerabilities", "Upgrades"). Not there:
-  a new version of Syft or Grype needs its new SHA-256 in the `Makefile`, and pip and pipx have no date
-  limit, so the Python tools are exact versions, checked by hand.
+- The four HTML clones are still there: the two mod pages' head and footer (4c and 4d), the icons in the
+  product page and the portal (4e). A change to one of them makes it a new clone, and the gate fails.
+- `GATE_DUP_SRC` in `.gates/gates.conf` names the root's files one by one: a new file beside
+  `style.css` is not read by the duplication gate until it is named there.
+- Splitting a stylesheet changes which of two equally specific rules comes last. It did once, for the
+  paragraphs of a panel inside a banner; only a comparison of computed styles shows it.
+- The scan and the cool-down are described in the README. Not there: a new version of Syft or Grype
+  needs its new SHA-256 in the `Makefile`, and pip and pipx have no date limit, so the Python tools are
+  exact versions, checked by hand.
 
 ## Changes
 
-- Steps 1 to 2c, merged: pull requests 64, 65, 67, 68, 69 and 70 here, 24 and 25 in mselin/mselin. What
-  each added is in the README and in its commit message.
-- Step 3, merged: the modules in `umber-devslops/portal/`; `ignorePattern` in `.gates/jscpd.json`.
-- Step 5, merged: the five generators with `main` first, `modpage.parts` and `modpage.for_game`;
-  `check_repo.py` with `check_file`, and `test_check_repo.py`.
-- Step 6, merged in mselin/mselin: its two generators the same way, with `play_snake` split into
-  functions on one dict of the game's state; `check_repo.py` with tests; `tools/gates/run`,
-  `tools/lint-file` and `tools/test-kit` copied from this repository.
-- Step 4a, branch `page-modules`: `landing.js` is an entry module for `bill.js`, `questions.js` and
-  `sales.js`; `dom.js` moved up to `umber-devslops/`, where both pages import it; the home page's
-  `script.js` stays a plain script, so that the home page does the same from disk.
+- Steps 1 to 3, 4a, 5 and 6 are merged: what each changed is in the README and in its commit messages.
+- Step 4b, branch `umber-styles`: `umber-devslops/style.css` keeps what both pages use, the rest
+  moved to `landing.css` and `portal/portal.css`, each loaded after it. Rules keep their order within
+  a file. `.landing .sales p` now sets the panel's paragraph spacing itself: it came from `.panel p`
+  standing after `.hero p` in the one file.
 
 ## Verification
 
-Steps 1 to 2c, merged: the page tests caught 122 of 123 deliberate breaks of the site (the other is under
-Established). In `tools/test-kit` a planted finding of each kind fails its gate, an old package or action
-fails the scan, and a tool named at a release under seven days old fails to install.
+Merged steps. The page tests caught 122 of 123 deliberate breaks of the site; the other has no effect a
+visitor could see. In `tools/test-kit` a planted finding of each kind fails its gate, an old package
+fails the scan, and a tool under seven days old fails to install. The portal (a walk of 141 actions,
+four seeds), the product page and the home page show the same after every action as before their
+rewrites. Old and new Python scripts write the same pages and play the same games move for move;
+`check_repo.py` has nine tests in each repository. No test holds the Darktide page's "0 not enabled".
 
-Step 3, merged: the page tests pass unchanged. A walk of 141 actions through every service, with four
-seeds for the random draws, shows the same page after every action as before the rewrite. The published
-portal loads its 18 modules and works.
-
-Steps 5 and 6, merged: old and new scripts write the same pages, and play the same 210 Snake games and
-25 games of Life move for move. `check_repo.py` has nine tests in each repository; they pass on the old
-script too, and each of fifteen deliberate breaks fails one. No test holds the Darktide page's "0 not
-enabled".
-
-Step 4a, on its branch: a recording of the product page (the sliders, the questions, the sales chat) and
-of the home page (what it types, every tenth of a second for two minutes, with and without motion) is
-the same as on `main`, and differs with one deliberate change. The portal's walk is still the same. The
-page tests pass unchanged, 219 of 219. `make check-fast`, `make gates-all`, `make check-html` pass.
+Step 4b, Umber DevSlops, on its branch. What the browser lays out on every page (each element, its
+`::before` and `::after`, each run of text: where it is and all 480 computed properties) is the same as
+on `main` in 264 states: the whole walk at 1280 pixels, a shorter one at 700, 500 and 360, light and
+dark, without script, and with motion. The same with the pointer on each kind of thing that has a hover
+rule and with twelve presses of Tab, 464 states. Both recordings notice one changed declaration. Every
+rule of `landing.css` matches something on the product page, and every rule of `portal.css` on the
+demo. The page tests pass unchanged; `make check-fast`, `make gates-all`, `make check-html` pass.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
@@ -151,10 +133,13 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Step 4b, on a branch from `main` once 4a is merged: the stylesheets. Find, for each rule of `style.css`
-and `umber-devslops/style.css`, which pages use it; move what only one page uses into a stylesheet that
-only that page loads. Before the first edit, take full-page screenshots of every page at two widths, and
-compare them afterwards: a recording of the document does not show a lost rule.
+Step 4c, on a branch from `main`: `modpage.py` writes a mod page in full from one template, with each
+game's own texts in its script; `darktide/index.html` and `valheim/index.html` must come out the same
+byte for byte, and `--check` compares the whole page. Then 4d (the owner's), the rest of 4b, and 4e.
+
+Found on the way, not fixed: in the demo, the reduced-motion rule names `*` but not `*::before`, so
+the knob of a switch in Settings still slides for a visitor who asked for less motion. The home page's
+`style.css` has one rule nothing uses, `.card h3 em`: it goes with the rest of 4b.
 
 ## Subagent files
 
