@@ -754,6 +754,15 @@ site_fixture
 for path in $(bash -c '. "$1" && echo "$GATE_SRC $GATE_PY_DEAD_PATHS ${GATE_DUP_SRC:-}"' _ "$KIT/.gates/gates.conf"); do
   [ -e "$path" ] || mkdir -p "$path"
 done
+# The settings name the files at the root one by one, so one that is added there has to be named too.
+unread=""
+for file in $(git -C "$KIT" ls-files -- '*.html' '*.css' '*.js' | grep -v /); do
+  case " $(bash -c '. "$1" && echo "${GATE_DUP_SRC:-}"' _ "$KIT/.gates/gates.conf") " in
+    *" $file "*) ;;
+    *) unread+="$file " ;;
+  esac
+done
+expect "the duplication gate reads every page, stylesheet and script at the root" "" "$unread"
 commit base
 echo "# touched" >> .github/scripts/a.py; echo "/* touched */" >> style.css
 expect "a harmless change passes the fast run, with whatever is installed" 0 "$(gate fast)"
@@ -828,6 +837,15 @@ if [ -z "$missing" ] && has .gates/fallow.json && has .gates/eslint.config.mjs; 
   expect "  it is named"                               yes "$(said 'umber-devslops/index.html')"
   card_block Second four five six > umber-devslops/index.html
   expect "dup: a card of the same shape with other words passes" 0 "$(gate dup)"
+  # A page that a script writes in full has its one source in the script. The settings leave out
+  # the pages they name, and no other: the page above is a copy all the same.
+  if grep -q '"ignore"' .gates/jscpd-pages.json; then
+    mkdir -p darktide valheim; page_block > darktide/index.html; page_block > valheim/index.html
+    expect "dup: the pages that the settings name as written by a script are not read" 0 "$(gate dup)"
+    sed -i 's/"ignore": .*//' .gates/jscpd-pages.json
+    expect "  without that setting they are copies"    1 "$(gate dup)"
+    git checkout -q -- .gates; rm darktide/index.html valheim/index.html
+  fi
   rm umber-devslops/index.html; cp style.css umber-devslops/style.css
   expect "dup: rules pasted into another stylesheet fail" 1 "$(gate dup)"
   expect "  it is named"                               yes "$(said 'umber-devslops/style.css')"

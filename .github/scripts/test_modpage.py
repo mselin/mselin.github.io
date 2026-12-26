@@ -5,6 +5,7 @@ that a script writes and checks the whole page."""
 
 import contextlib
 import io
+import json
 import tempfile
 import unittest
 from datetime import datetime, timedelta, timezone
@@ -47,6 +48,11 @@ class ModpageTest(unittest.TestCase):
         for script in (darktide, valheim):
             page = (script.DIR / "index.html").read_text(encoding="utf-8")
             self.assertEqual(page, script.whole(script.rows_from(), script.taken(page)), script.GAME)
+
+    def test_the_pages_the_duplication_gate_leaves_out_are_the_ones_a_script_writes_in_full(self):
+        # The gate does not read these as markup because the test above holds for them, and for no other page.
+        settings = json.loads((darktide.DIR.parent / ".gates" / "jscpd-pages.json").read_text(encoding="utf-8"))
+        self.assertEqual(sorted(settings["ignore"]), [f"**/{script.GAME}/index.html" for script in (darktide, valheim)])
 
     def test_the_frame_holds_a_place_for_each_part_and_nothing_in_it(self):
         frame = modpage.frame("chess", **ABOUT)
