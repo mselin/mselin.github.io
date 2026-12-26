@@ -24,11 +24,24 @@ TOP = "agentic-coding"            # the directory the archive unpacks into
 EPOCH = (1980, 1, 1, 0, 0, 0)     # one date for every entry: an archive is not newer because it was rebuilt
 
 
-def tracked_files(root=ROOT, folder=FOLDER):
-    """The folder's files that git tracks, as paths from the repository root, sorted."""
-    out = subprocess.run(["git", "ls-files", "-z", "--", folder], cwd=root, check=True, capture_output=True)
-    return sorted(name for name in out.stdout.decode("utf-8").split("\0") if name)
+def main(argv):
+    want = entries()
+    archive = ROOT / ARCHIVE
+    if argv[1:] == ["--check"]:
+        if not archive.is_file():
+            sys.exit(f"{ARCHIVE} is missing: run python3 .github/scripts/kit_zip.py")
+        found = differences(want, read_archive(archive))
+        if found:
+            sys.exit("\n".join(found) + f"\n{ARCHIVE} does not match {FOLDER}/: run python3 .github/scripts/kit_zip.py")
+        print(f"{ARCHIVE} matches {FOLDER}/ ({len(want)} files)")
+    elif argv[1:]:
+        sys.exit(__doc__)
+    else:
+        write_archive(archive, want)
+        print(f"wrote {ARCHIVE} ({len(want)} files)")
 
+
+# What the archive should hold.
 
 def entries(root=ROOT, folder=FOLDER):
     """What the archive should hold: {name in the archive: (mode, contents)}."""
@@ -40,15 +53,13 @@ def entries(root=ROOT, folder=FOLDER):
     return held
 
 
-def write_archive(archive, held):
-    """Write the archive. On Linux or macOS: unzip takes the modes only from an archive made on Unix."""
-    with zipfile.ZipFile(archive, "w") as out:
-        for name in sorted(held):
-            mode, data = held[name]
-            info = zipfile.ZipInfo(name, date_time=EPOCH)
-            info.external_attr = (0o100000 | mode) << 16  # a regular file with this mode
-            out.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
+def tracked_files(root=ROOT, folder=FOLDER):
+    """The folder's files that git tracks, as paths from the repository root, sorted."""
+    out = subprocess.run(["git", "ls-files", "-z", "--", folder], cwd=root, check=True, capture_output=True)
+    return sorted(name for name in out.stdout.decode("utf-8").split("\0") if name)
 
+
+# Checking an archive: what it holds, and how that differs.
 
 def read_archive(archive):
     """What an archive holds, in the shape of entries()."""
@@ -68,21 +79,16 @@ def differences(want, have):
     return lines
 
 
-def main(argv):
-    want = entries()
-    archive = ROOT / ARCHIVE
-    if argv[1:] == ["--check"]:
-        if not archive.is_file():
-            sys.exit(f"{ARCHIVE} is missing: run python3 .github/scripts/kit_zip.py")
-        found = differences(want, read_archive(archive))
-        if found:
-            sys.exit("\n".join(found) + f"\n{ARCHIVE} does not match {FOLDER}/: run python3 .github/scripts/kit_zip.py")
-        print(f"{ARCHIVE} matches {FOLDER}/ ({len(want)} files)")
-    elif argv[1:]:
-        sys.exit(__doc__)
-    else:
-        write_archive(archive, want)
-        print(f"wrote {ARCHIVE} ({len(want)} files)")
+# Writing it.
+
+def write_archive(archive, held):
+    """Write the archive. On Linux or macOS: unzip takes the modes only from an archive made on Unix."""
+    with zipfile.ZipFile(archive, "w") as out:
+        for name in sorted(held):
+            mode, data = held[name]
+            info = zipfile.ZipInfo(name, date_time=EPOCH)
+            info.external_attr = (0o100000 | mode) << 16  # a regular file with this mode
+            out.writestr(info, data, compress_type=zipfile.ZIP_DEFLATED, compresslevel=9)
 
 
 if __name__ == "__main__":
