@@ -46,6 +46,8 @@ One pull request per line. The owner merges the ones marked so: they change the 
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
+   Status: the two mod pages' scripts, `modpage.py`, `games.py` and `kit_zip.py` are merged, pull
+   request 74. `check_repo.py` and `css_used.py` are left, for a pull request the owner merges.
    c. The cool-down: nothing is taken into use before it is seven days old, a security fix excepted.
       Check: a tool named at a newer release fails to install, and installs with the floor set.
       **Owner merges.** Status: merged, pull request 70; in mselin/mselin, its pull request 25.
@@ -91,10 +93,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
   say how the gate reads generated pages.
 - `tools/lint-file` and `tools/test-kit` here are now ahead of the copies in mselin/mselin (the `.cjs` and
   `.mjs` kinds). Step 6 brings them level.
-- The scan lists about a hundred packages and three actions, in about ten seconds once Grype has its
-  database (4 GB unpacked, from `grype.anchore.io`). Syft reads an action's version from the comment after
-  its pinned commit. Reading a directory, it takes npm packages from a lock file only, so
-  `.gates/syft.yaml` adds the cataloguer for installed packages.
+- The scan lists about a hundred packages and three actions. Grype's database is 4 GB unpacked, from
+  `grype.anchore.io`. Syft reads an action's version from the comment after its pinned commit, and takes
+  npm packages from a lock file only, so `.gates/syft.yaml` adds the cataloguer for installed packages.
 - `tools/deps-scan` exits 3, not 0, when it cannot judge: Syft or Grype missing, no package found, no
   database. Grype refuses a database more than five days old.
 - A new version of Syft or Grype needs its new SHA-256 in the `Makefile`, from the release's checksums.
@@ -120,23 +121,29 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - Step 3, branch `portal-modules`: the modules in `umber-devslops/portal/`, and `index.html` there loads
   `script.js` as a module. Branch `gate-dup-imports`, pull request 72: `ignorePattern` in
   `.gates/jscpd.json`, with its cases in `tools/test-kit`.
+- Step 5, merged, pull request 74: the five scripts in the order that explains them, `main` first. What a
+  mod page writes around its rows is `modpage.parts`, and `modpage.for_game` gives a script its
+  `markers`, `taken` and `write`.
 
 ## Verification
 
-Step 1, merged: `make check-pages` passes 219 of 219, in about 35 seconds here and in CI. Against 123
-copies of the site with one deliberate break each, the tests caught 122; the other is under Established.
+Step 1, merged: `make check-pages` passes 219 of 219. Against 123 copies of the site with one deliberate
+break each, the tests caught 122; the other is under Established.
 
-Steps 2, 2b and 2c, merged: a planted finding of each kind fails its gate in `tools/test-kit`, and a new
-card of the usual shape passes. `make check-deps` fails with lodash 4.17.20 among the npm tools, or
-urllib3 1.24.1 among the Python tools, and names the release with the fix. A tool named at a release under
-seven days old fails to install, and installs with `COOLDOWN_FLOOR` set. CI passes in both repositories.
+Steps 2, 2b and 2c, merged: in `tools/test-kit` a planted finding of each kind fails its gate, an old
+package or action fails the scan, and a tool named at a release under seven days old fails to install.
 
 Step 3, on its branch: `make check-pages` passes 219 of 219, with the tests unchanged. A walk of 141
-actions through every service was recorded on `main` and on the branch, with four different seeds for the
-random draws: the document, the focus, the scroll position and the form values are the same after every
-action. With two services started in the other order, the walk differs. That comparison is not in the
-repository. `make check-fast` and `make check-html` pass; `make gates-all` passes with the setting of pull
-request 72, and without it fails on four pairs of import lists and nothing else.
+actions through every service was recorded on `main` and on the branch, with four seeds for the random
+draws: the document, the focus, the scroll position and the form values are the same after every action.
+With two services started in the other order, the walk differs. Every literal of the old script is in
+the modules. `make check-fast`, `make check-html` and `make gates-all` pass, the last with the setting of
+pull request 72; without it, it fails on four pairs of import lists and nothing else.
+
+Step 5, merged: the unit tests pass unchanged, 61 of 61, and the four `--check` runs pass. Old and new
+scripts were also run on made-up lists (no mods, all enabled, none enabled, names with `&`, `<` and
+quotes): 64 outputs, all the same. With "0 not enabled" left out on the Darktide page as well, that
+comparison differs and the unit tests do not: no test holds that line.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
@@ -154,11 +161,12 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-When the owner has merged pull request 72, GitHub moves the pull request of `portal-modules` to `main`:
-check that `tools/blast-radius origin/main...HEAD` prints `low` and that its checks pass, and merge it. If
-it has fallen behind, merge `main` into the branch first. Then step 4, on a branch from `main`:
-`umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's modules,
-starting with a recording of what each page shows, as in step 3.
+Two things wait for the owner: pull request 72, and the rest of step 5. When 72 is merged, GitHub moves
+the pull request of `portal-modules` (73) to `main`: check that `tools/blast-radius origin/main...HEAD`
+prints `low` and that its checks pass, and merge it. The rest of step 5 is `check_repo.py` and
+`css_used.py` in the same order as the other scripts, with `check_repo.py`'s `main` under the complexity
+limit, in a pull request of its own. Then step 4, on a branch from `main`, starting with a recording of
+what each page shows, as in step 3.
 
 ## Subagent files
 
