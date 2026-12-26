@@ -47,7 +47,8 @@ One pull request per line. The owner merges the ones marked so: they change the 
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
    Status: the two mod pages' scripts, `modpage.py`, `games.py` and `kit_zip.py` are merged, pull
-   request 74. `check_repo.py` and `css_used.py` are left, for a pull request the owner merges.
+   request 74. `check_repo.py`, with tests it did not have, is pull request 75 (`guard-scripts-literate`),
+   for the owner. `css_used.py` was in that order already.
    c. The cool-down: nothing is taken into use before it is seven days old, a security fix excepted.
       Check: a tool named at a newer release fails to install, and installs with the floor set.
       **Owner merges.** Status: merged, pull request 70; in mselin/mselin, its pull request 25.
@@ -133,6 +134,9 @@ scripts were also run on made-up lists (no mods, all enabled, none enabled, name
 quotes): 64 outputs, all the same. With "0 not enabled" left out on the Darktide page as well, that
 comparison differs and the unit tests do not: no test holds that line.
 
+Step 5, pull request 75: nine new tests run `check_repo.py` in a small repository each, and pass on the
+script as it was and as it is. Fifteen deliberate breaks of the script each fail at least one.
+
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
 
@@ -149,12 +153,10 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Two things wait for the owner: pull request 72, and the rest of step 5. When 72 is merged, GitHub moves
-the pull request of `portal-modules` (73) to `main`: check that `tools/blast-radius origin/main...HEAD`
-prints `low` and that its checks pass, and merge it. The rest of step 5 is `check_repo.py` and
-`css_used.py` in the same order as the other scripts, with `check_repo.py`'s `main` under the complexity
-limit, in a pull request of its own. Then step 4, on a branch from `main`, starting with a recording of
-what each page shows, as in step 3.
+Two pull requests wait for the owner: 72 (the gate's setting) and 75 (`check_repo.py`). When 72 is merged,
+GitHub moves the pull request of `portal-modules` (73) to `main`: check that
+`tools/blast-radius origin/main...HEAD` prints `low` and that its checks pass, and merge it. Then step 4,
+on a branch from `main`, starting with a recording of what each page shows, as in step 3.
 
 ## Subagent files
 
