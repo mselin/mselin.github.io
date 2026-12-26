@@ -44,10 +44,11 @@ One pull request per line. The owner merges the ones marked so: they change the 
    a. `umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's.
       Status: merged, pull request 76.
    b. The stylesheets: a page loads what its own parts need and no other page's; unused rules removed.
-      Status: Umber DevSlops on branch `umber-styles`, in a pull request. The home page's and the mod
-      pages' wait for d: a new stylesheet beside `style.css` has to be named in the gates' settings.
+      Status: Umber DevSlops merged, pull request 77. The home page's and the mod pages' wait for d: a
+      new stylesheet beside `style.css` has to be named in the gates' settings.
    c. The mod pages written in full by their generator, so that their shared head and footer have one
       source. The pages stay the same byte for byte.
+      Status: branch `modpage-frame`, in a pull request.
    d. The gates' settings: the duplication gate leaves out a page that a generator writes in full
       (`--check` already proves such a page holds nothing else), and reads `home.css`. **Owner merges.**
    e. The icons that the product page and the demo both hold, in one file that both use.
@@ -95,10 +96,11 @@ One pull request per line. The owner merges the ones marked so: they change the 
 ## Changes
 
 - Steps 1 to 3, 4a, 5 and 6 are merged: what each changed is in the README and in its commit messages.
-- Step 4b, branch `umber-styles`: `umber-devslops/style.css` keeps what both pages use, the rest
-  moved to `landing.css` and `portal/portal.css`, each loaded after it. Rules keep their order within
-  a file. `.landing .sales p` now sets the panel's paragraph spacing itself: it came from `.panel p`
-  standing after `.hero p` in the one file.
+- Step 4b, Umber DevSlops, merged: `style.css` keeps what both pages use, the rest is in `landing.css`
+  and `portal/portal.css`, each loaded after it.
+- Step 4c, branch `modpage-frame`: `modpage.FRAME` is the page around the list, `frame()` puts a
+  game's texts into it (`ABOUT` in each script), and `whole(rows, when)` from `for_game` is the page in
+  full. `main` writes and checks that, and reads the page only for the time its list was taken.
 
 ## Verification
 
@@ -109,13 +111,15 @@ four seeds), the product page and the home page show the same after every action
 rewrites. Old and new Python scripts write the same pages and play the same games move for move;
 `check_repo.py` has nine tests in each repository. No test holds the Darktide page's "0 not enabled".
 
-Step 4b, Umber DevSlops, on its branch. What the browser lays out on every page (each element, its
-`::before` and `::after`, each run of text: where it is and all 480 computed properties) is the same as
-on `main` in 264 states: the whole walk at 1280 pixels, a shorter one at 700, 500 and 360, light and
-dark, without script, and with motion. The same with the pointer on each kind of thing that has a hover
-rule and with twelve presses of Tab, 464 states. Both recordings notice one changed declaration. Every
-rule of `landing.css` matches something on the product page, and every rule of `portal.css` on the
-demo. The page tests pass unchanged; `make check-fast`, `make gates-all`, `make check-html` pass.
+Step 4b, Umber DevSlops, merged. What the browser lays out on every page (each element, its `::before`
+and `::after`, each run of text: where it is and all 480 computed properties) was the same as before in
+264 states over seven setups, and in 464 more with the pointer on things and the focus moving. The
+recorders are not in the repository; the next stylesheet change needs them written again.
+
+Step 4c, on its branch: both pages come out the same byte for byte, by `--check` and by writing them
+again with their own times. A hand edit outside the list now fails `--check`. Ten new tests in
+`test_modpage.py`, the seventy others unchanged; fourteen deliberate breaks of the new code each fail
+one. `make check-fast` and `make gates-all` pass.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
@@ -133,13 +137,14 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Step 4c, on a branch from `main`: `modpage.py` writes a mod page in full from one template, with each
-game's own texts in its script; `darktide/index.html` and `valheim/index.html` must come out the same
-byte for byte, and `--check` compares the whole page. Then 4d (the owner's), the rest of 4b, and 4e.
+Step 4d, a pull request of its own for the owner: in `.gates/jscpd-pages.json`, leave
+`darktide/index.html` and `valheim/index.html` out (their one source is `modpage.FRAME`, which the gate
+reads as Python), and in `.gates/gates.conf` name `home.css` in `GATE_DUP_SRC`; a case for each in
+`tools/test-kit`. When it is merged: the rest of 4b (`home.css` for what only the home page uses,
+`.dot.wip` to `mods.css`, `.card h3 em` out), then 4e.
 
 Found on the way, not fixed: in the demo, the reduced-motion rule names `*` but not `*::before`, so
-the knob of a switch in Settings still slides for a visitor who asked for less motion. The home page's
-`style.css` has one rule nothing uses, `.card h3 em`: it goes with the rest of 4b.
+the knob of a switch in Settings still slides for a visitor who asked for less motion.
 
 ## Subagent files
 
