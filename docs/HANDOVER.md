@@ -57,10 +57,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 - Measured on `main` before the rewrite: the pages' JavaScript was 947 lines in three files, with no
   function over complexity 9 and no clone; the HTML has four clones (41 lines), mostly between the mod pages.
-- Fallow finds an unused file and an unused export from a page's `<script type="module">`, with no build.
-  It does not find an unused local function; ESLint does. Releases 3.59.0 and 4.0.1 give the same results
-  on the gates' tests and the same limits. The `Makefile` names 3.59.0; 4.0.1 is seven days old on
-  2026-12-31.
+- Fallow finds an unused file and an unused export from a page's `<script type="module">`, with no build,
+  but not an unused local function; ESLint does. Releases 3.59.0 and 4.0.1 give the same results; the
+  `Makefile` names 3.59.0, and 4.0.1 is seven days old on 2026-12-31.
 - A page test serves the pages from the checkout through Playwright's request routing: no server, no
   port. The harness is `tests/acceptance/pages/site.cjs`; `SITE_ROOT=<directory>` runs the tests against
   another copy of the site, which is how they are tried against a script broken on purpose.
@@ -99,25 +98,16 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - `tools/deps-scan` exits 3, not 0, when it cannot judge: Syft or Grype missing, no package found, no
   database. Grype refuses a database more than five days old.
 - A new version of Syft or Grype needs its new SHA-256 in the `Makefile`, from the release's checksums.
-- The cool-down, in the `Makefile`: `npm_config_before` is exported as the day `COOLDOWN_DAYS` ago, and
-  npm and npx then resolve nothing released on that day or later (`ETARGET` for a tool named at a newer
-  release). When this was written, CI was taking 11 of the tools' dependencies at releases under a week
-  old. `COOLDOWN_FLOOR` is the exception: a later day that wins until the cool-down passes it.
-- npm has no way to let one package through, so the floor lets in everything released before it. pip 24
-  and pipx have no date limit: the Python tools, Syft and Grype are exact versions, checked by hand.
+- The cool-down, in the `Makefile`: `npm_config_before` is the day `COOLDOWN_DAYS` ago, and npm and npx
+  resolve nothing released on that day or later. `COOLDOWN_FLOOR` is the exception, and lets in
+  everything released before it. pip and pipx have no date limit: the Python tools, Syft and Grype are
+  exact versions, checked by hand.
 - Dependabot's `cooldown` holds version updates only, and is three days when it is not set.
 
 ## Changes
 
-- Step 1: pull requests 64 and 65, merged. 71 criteria; 219 tests in 13 files.
-- Step 2, merged: pull request 67 took a rule that no page uses out of `style.css`. Pull request 68: the
-  settings in `.gates/`, `css_used.py` with its tests, `GATE_DUP_SRC` and `GATE_DUP_CONFIGS` in
-  `tools/gates/run`, the analyzers in `make gates-tools`, the tests of the gates in `tools/test-kit`.
-- Step 2b, merged, pull request 69: `tools/deps-scan`, `tools/fetch-release`, `.gates/syft.yaml`,
-  `.gates/grype.yaml`, `make check-deps` and `make deps-tools`, the CI job "Dependency scan" with the list
-  kept as the artifact `sbom`, a weekly run of CI.
-- Step 2c, merged, pull request 70: `COOLDOWN_DAYS`, `COOLDOWN_FLOOR` and `make cooldown-date` in the
-  `Makefile`, Fallow at 3.59.0, `cooldown` in `.github/dependabot.yml`, "Upgrades" in `AGENTS.md`.
+- Steps 1 to 2c, merged: pull requests 64, 65, 67, 68, 69 and 70 here, 24 and 25 in mselin/mselin. What
+  each added is in the README and in its commit message.
 - Step 3, branch `portal-modules`: the modules in `umber-devslops/portal/`, and `index.html` there loads
   `script.js` as a module. Branch `gate-dup-imports`, pull request 72: `ignorePattern` in
   `.gates/jscpd.json`, with its cases in `tools/test-kit`.
@@ -127,11 +117,9 @@ One pull request per line. The owner merges the ones marked so: they change the 
 
 ## Verification
 
-Step 1, merged: `make check-pages` passes 219 of 219. Against 123 copies of the site with one deliberate
-break each, the tests caught 122; the other is under Established.
-
-Steps 2, 2b and 2c, merged: in `tools/test-kit` a planted finding of each kind fails its gate, an old
-package or action fails the scan, and a tool named at a release under seven days old fails to install.
+Steps 1 to 2c, merged: the page tests caught 122 of 123 deliberate breaks of the site (the other is under
+Established). In `tools/test-kit` a planted finding of each kind fails its gate, an old package or action
+fails the scan, and a tool named at a release under seven days old fails to install.
 
 Step 3, on its branch: `make check-pages` passes 219 of 219, with the tests unchanged. A walk of 141
 actions through every service was recorded on `main` and on the branch, with four seeds for the random
