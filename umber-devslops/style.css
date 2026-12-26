@@ -77,4 +77,6 @@ summary { padding: 4px 0; cursor: pointer; }
   main { padding: 18px 16px 40px; }
   .foot { padding: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+/* Less motion for a visitor who asked for it. `*` does not reach ::before and ::after, and the knob of a
+   switch in the demo is one. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }

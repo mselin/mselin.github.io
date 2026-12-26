@@ -79,10 +79,14 @@ Everything in the plan is merged. In `.gates/jscpd-pages.json`, `"ignore"` names
 - The mod pages come out of their scripts the same byte for byte as they were written by hand.
 - The pages' duplication report has no clone (it had four). `tools/test-kit` passes, 394 cases, and
   fails with `home.css` taken out of the settings.
+- Reduced motion in the demo, fixed after the plan (branch `demo-reduced-motion`): the rule named `*`
+  but not `*::before`, so the knob of a switch in Settings still slid. Measured in a browser before
+  and after; with the fix nothing but the `transition` of `::before` and `::after` changes anywhere.
 - After the last merge `main` is green and deployed, and the published pages load their own
   stylesheets, icons and scripts with no error.
 - Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
-  Dependabot keeps to the cool-down. The style recorder wobbled once in a dozen runs, in one link.
+  Dependabot keeps to the cool-down. The style recorder wobbles in about one run of eight, in one
+  link or button of the demo: run it twice.
 
 ## Dead ends
 
@@ -99,8 +103,6 @@ Everything in the plan is merged. In `.gates/jscpd-pages.json`, `"ignore"` names
 
 Nothing is left of this task. Candidates for a next one, none started:
 
-- In the demo, the reduced-motion rule names `*` but not `*::before`, so the knob of a switch in
-  Settings still slides for a visitor who asked for less motion. The home page's rule names both.
 - No unit test holds the Darktide page's "0 not enabled" line.
 - `tools/test-kit` in mselin/mselin is this repository's without the cases added in step 4d. They
   would be skipped there: it has no pages.
