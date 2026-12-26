@@ -131,6 +131,23 @@ Not in the list: the browser that Playwright downloads, Node and Python themselv
 which [`tools/fetch-release`](tools/fetch-release) installs only if the download has the SHA-256 written
 in the `Makefile`.
 
+### Upgrades
+
+Nothing here is taken into use on the day it is released. A release has to be seven days old first:
+`COOLDOWN_DAYS` in the [`Makefile`](Makefile). A bad release of a package is usually found and withdrawn
+within days, and by then it has not been run here.
+
+| What | How the seven days are kept |
+|---|---|
+| The npm tools, and every package they depend on | npm and `npx` resolve nothing released in the last seven days. A tool named in the `Makefile` at a newer release fails to install. `make cooldown-date` prints the day |
+| The actions in the workflows | Dependabot proposes a release once it is seven days old: `cooldown` in [`.github/dependabot.yml`](.github/dependabot.yml) |
+| The Python tools, Syft and Grype | Named by exact version, and Syft and Grype by hash as well, so nothing changes without a pull request. Whoever writes it checks the release date |
+
+A release that fixes a vulnerability does not wait. Dependabot does not hold a security update back. For
+an npm package, `COOLDOWN_FLOOR` in the `Makefile` takes the day after the fix was released: npm then takes
+what was released before that day, and the seven days apply again by themselves once that day is seven days
+old. The [scan](#known-vulnerabilities) says when a fix is there to take.
+
 ## Making changes
 
 `main` is protected by a ruleset:
