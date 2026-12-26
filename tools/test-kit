@@ -813,7 +813,16 @@ if [ -z "$missing" ] && has .gates/fallow.json && has .gates/eslint.config.mjs; 
     umber-devslops/greet.js > umber-devslops/salute.js
   expect "dup: a script copied with every name changed fails" 1 "$(gate dup)"
   expect "  reported as renamed"                       yes "$(said 'javascript, renamed')"
-  rm umber-devslops/salute.js
+  # With the names taken out, nine import statements are the same as any other nine: the settings
+  # leave import statements out, and nothing else.
+  imports() { for n in 1 2 3 4 5 6 7 8 9; do echo "import { $1$n } from './$1$n.js';"; done; }
+  { imports east; cat umber-devslops/salute.js; } > umber-devslops/east.js; rm umber-devslops/salute.js
+  expect "dup: a copy under a list of imports still fails" 1 "$(gate dup)"
+  imports east > umber-devslops/east.js; imports west > umber-devslops/west.js
+  expect "dup: two scripts' lists of imports are not copies" 0 "$(gate dup)"
+  sed -i 's/"ignorePattern": .*//' .gates/jscpd.json
+  expect "  without that setting they are"             1 "$(gate dup)"
+  git checkout -q -- .gates; rm umber-devslops/east.js umber-devslops/west.js
   page_block > umber-devslops/index.html
   expect "dup: markup pasted into another page fails"  1 "$(gate dup)"
   expect "  it is named"                               yes "$(said 'umber-devslops/index.html')"
