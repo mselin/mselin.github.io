@@ -24,8 +24,8 @@ pre { font-family: var(--mono); }
 .side a { display: flex; align-items: center; gap: 12px; padding: 10px 18px; color: var(--text); text-decoration: none; border-left: 4px solid transparent; white-space: nowrap; }
 .side a:hover { background: var(--tint); }
 .side a[aria-current] { background: var(--panel); border-left-color: var(--myrtle); font-weight: 600; }
-.side svg { flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 4px; background: var(--umber); fill: #fff; }
-.side a:nth-child(even) svg { background: var(--myrtle); }
+.side img { flex: none; width: 24px; height: 24px; padding: 5px; border-radius: 4px; background: var(--umber); }
+.side a:nth-child(even) img { background: var(--myrtle); }
 
 /* A service, and what the services share: links that are buttons, notes, fields, lists and pills. */
 .view:not([hidden]) + .view { margin-top: 56px; }  /* only without the script, when all of them show */

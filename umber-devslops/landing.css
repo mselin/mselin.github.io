@@ -29,8 +29,8 @@
 .tiles, .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
 .tiles li, .steps li { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
 .tiles p, .steps p { margin: 0; }
-.tiles svg { width: 36px; height: 36px; padding: 8px; margin-bottom: 10px; border-radius: 5px; background: var(--umber); fill: #fff; }
-.tiles li:nth-child(even) svg { background: var(--myrtle); }
+.tiles img { width: 36px; height: 36px; padding: 8px; margin-bottom: 10px; border-radius: 5px; background: var(--umber); }
+.tiles li:nth-child(even) img { background: var(--myrtle); }
 .steps { counter-reset: step; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-bottom: 14px; }
 .steps li { counter-increment: step; border-top: 4px solid var(--myrtle); }
 .steps h3::before { content: counter(step) ". "; }

@@ -44,14 +44,14 @@ One pull request per line. The owner merges the ones marked so: they change the 
    a. `umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's.
       Status: merged, pull request 76.
    b. The stylesheets: a page loads what its own parts need and no other page's; unused rules removed.
-      Status: Umber DevSlops merged, pull request 77. The home page's and the mod pages' on branch
-      `home-styles`, in a pull request.
+      Status: merged, pull requests 77 (Umber DevSlops) and 79 (the home page and the mod pages).
    c. The mod pages written in full by their generator, so that their shared head and footer have one
       source. The pages stay the same byte for byte.
       Status: merged, pull request 78.
    d. The gates' settings: the duplication gate leaves out a page that a generator writes in full
       (`--check` already proves such a page holds nothing else), and reads `home.css`. **Owner merges.**
    e. The icons that the product page and the demo both hold, in one file that both use.
+      Status: branch `umber-icons`, in a pull request.
 5. The Python scripts here: literate order and prose, `parts()` shared in `modpage.py`, `check_repo.py`'s
    `main` under the complexity limit. Check: the unit tests pass unchanged. `check_repo.py` is a guardrail:
    **owner merges** that part.
@@ -83,8 +83,8 @@ One pull request per line. The owner merges the ones marked so: they change the 
   row are a copy of themselves one line down: keep such runs to four.
 - `css_used.py` reads every stylesheet in full on each run, and follows a script's imports. A class name
   that a script puts together while the page runs is not found.
-- The four HTML clones are still there: the two mod pages' head and footer (4c and 4d), the icons in the
-  product page and the portal (4e). A change to one of them makes it a new clone, and the gate fails.
+- Three HTML clones are left, all between the two mod pages, which are generated files with one source
+  (4d). A change to one of them makes it a new clone, and the gate fails.
 - `GATE_DUP_SRC` in `.gates/gates.conf` names the root's files one by one: a new file beside
   `style.css` is not read by the duplication gate until it is named there.
 - Splitting a stylesheet changes which of two equally specific rules comes last. It did once, for the
@@ -101,9 +101,10 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - Step 4c, merged: `modpage.FRAME` is the page around the list, `frame()` puts a game's texts into it
   (`ABOUT` in each script), and `whole(rows, when)` from `for_game` is the page in full. `main` writes
   and checks that, and reads the page only for the time its list was taken.
-- Step 4b, the rest, branch `home-styles`: `style.css` keeps what the home page and the mod pages
-  share; `home.css` is the home page's own, loaded after it; `.dot.wip` moved to `mods.css`; `.card h3
-  em`, which nothing used, is gone.
+- Step 4b, the rest, merged: `style.css` keeps what the home page and the mod pages share; `home.css`
+  is the home page's own, loaded after it; `.dot.wip` moved to `mods.css`; `.card h3 em` is gone.
+- Step 4e, branch `umber-icons`: each icon is a file in `umber-devslops/icons/`, white as drawn, and
+  both pages show it with `<img>`, as they already did the logo. The `<symbol>` blocks are gone.
 
 ## Verification
 
@@ -122,11 +123,15 @@ recorders are not in the repository; the next stylesheet change needs them writt
 Step 4c, merged: both pages come out the same byte for byte; a hand edit outside the list fails
 `--check`; ten new tests, and fourteen deliberate breaks of the new code each fail one.
 
-Step 4b, the rest, on its branch: drawn the same as `main` in the 264 and the 464 states. One run of
-four differed in one link of the demo at 500 pixels, a page this change does not touch: the recorder
-wobbles there, rarely. The page tests pass unchanged; `make check-fast`, `make gates-all`, `make
-check-html` pass. The duplication gate does not read `home.css` until 4d: read by hand with the gate's
-two settings, it has no clone.
+Step 4b, the rest, merged: drawn the same as before in the 264 and the 464 states. The recorder
+wobbles rarely: one run of four differed in one link of the demo at 500 pixels.
+
+Step 4e, on its branch. Sixteen full-page pictures of the two pages (1280 and 500 pixels, light and
+dark, with and without script): the demo's eight are the same pixel for pixel; the product page's
+eight differ in 4 to 12 rows of pixels, by 1 of 255 in a colour, at the edges of its icons. Everything
+but the icons themselves is laid out and styled the same in the 264 states. The page tests pass
+unchanged; `make check-fast`, `make gates-all`, `make check-html` pass. The pages' duplication report
+has three clones left, all between the two mod pages.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
