@@ -2,7 +2,7 @@
 // the tests and the packages as they are at that moment, leaves out whatever matches, and shows five
 // of the rest with a made-up answer above them. The results are a view of their own, #search, which
 // has no link in the menu.
-import { $, make, reveal } from './dom.js';
+import { $, make, reveal } from '../dom.js';
 import { between, pick } from './chance.js';
 import { thousands } from './words.js';
 import { arrive } from './views.js';

@@ -2,7 +2,7 @@
 // moment and then returns to where it was, with the reason the policy's own HTML carries. Under them:
 // the button that reloads the page, which is the only thing here that undoes anything, and the one
 // that asks three more times before it does not delete the organisation.
-import { $, button, giveBack, reveal } from './dom.js';
+import { $, button, giveBack, reveal } from '../dom.js';
 import { wait } from './clock.js';
 import { toast } from './toast.js';
 

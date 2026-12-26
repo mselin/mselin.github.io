@@ -1,6 +1,6 @@
 // The two numbers on the Overview that every service adds to: lines of code written, and test coverage.
 // They only go up. Lines read stays at 11, in the HTML.
-import { $ } from './dom.js';
+import { $ } from '../dom.js';
 import { thousands } from './words.js';
 
 let lines = 48211;

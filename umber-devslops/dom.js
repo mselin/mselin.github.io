@@ -1,5 +1,5 @@
-// Finding and building the page's elements: what every part of the demo does to the page, written once.
-// Not here: anything about one service.
+// Finding and building a page's elements: what every part of the product page and of the demo does to
+// its page, written once. Not here: anything about one part.
 
 export const $ = (id) => document.getElementById(id);
 

@@ -7,7 +7,7 @@
 // Overview comes into view or the window changes.
 //
 // "Fix the chart" corrects the plan to match what happened.
-import { $, make, reveal } from './dom.js';
+import { $, make, reveal } from '../dom.js';
 import { toast } from './toast.js';
 import { whenShown } from './views.js';
 

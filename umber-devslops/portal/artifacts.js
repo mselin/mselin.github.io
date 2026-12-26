@@ -3,7 +3,7 @@
 // works.
 //
 // The table in the page is the list of packages. Search asks for their names.
-import { $, button, reveal, row } from './dom.js';
+import { $, button, reveal, row } from '../dom.js';
 import { between, pick } from './chance.js';
 import { thousands } from './words.js';
 import { wrote } from './stats.js';
