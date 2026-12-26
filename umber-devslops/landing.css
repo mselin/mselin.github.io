@@ -1,0 +1,102 @@
+/* The product page of Umber DevSlops: what only it has. The colours, buttons, panels and tables are in
+   style.css, which the page loads first. */
+
+/* The banners, first and last. */
+.hero { padding: 36px 32px; border-radius: 6px; color: #fff; background: linear-gradient(120deg, #2b6a65, var(--umber) 75%, var(--bark)); }
+.hero h2 { font-size: clamp(1.625rem, 4.5vw, 2.5rem); }
+.hero p { max-width: 56ch; margin: 12px 0 0; }
+.hero p:last-child:has(.btn) { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+
+/* The page is as wide as the window, and each band holds its text in the middle. */
+.landing main { max-width: none; padding: 0; flex: 1; }
+.landing .hero { padding: clamp(40px, 9vw, 88px) 28px; border-radius: 0; }
+.landing .hero.last { padding-block: 48px; }
+.landing main > section > div { max-width: 1120px; margin: 0 auto; }
+.landing .hero p { font-size: 1.0625rem; }
+.landing .top > .btn { margin-left: auto; }
+
+/* The menu on the bar on top. */
+.menu { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.menu a { padding: 4px 0; color: #fff; font-size: 0.9375rem; text-decoration: none; }
+.menu a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+/* A band: one part of the page. */
+.band { padding: 48px 28px; scroll-margin-top: 0; }
+.band.tinted { background: var(--side); }
+.band h2 { font-size: clamp(1.375rem, 3.4vw, 1.875rem); }
+
+/* Tiles for the services and the plans, steps for Slopilot. */
+.tiles, .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); }
+.tiles li, .steps li { padding: 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+.tiles p, .steps p { margin: 0; }
+.tiles svg { width: 36px; height: 36px; padding: 8px; margin-bottom: 10px; border-radius: 5px; background: var(--umber); fill: #fff; }
+.tiles li:nth-child(even) svg { background: var(--myrtle); }
+.steps { counter-reset: step; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); margin-bottom: 14px; }
+.steps li { counter-increment: step; border-top: 4px solid var(--myrtle); }
+.steps h3::before { content: counter(step) ". "; }
+
+/* Pricing: the plans, and the bill. */
+.plans .price { margin-bottom: 10px; color: var(--dim); }
+.plans .price b { display: block; font-size: 1.5rem; color: var(--link); }
+.estimate { margin-top: 14px; }
+.estimate output { font-weight: 700; }
+.estimate input { display: block; width: 100%; margin: 10px 0; accent-color: var(--myrtle); }
+.estimate p { overflow-wrap: anywhere; }
+
+/* A heading further down a band, the claims and stories in columns, the extensions. */
+.landing .gap { margin: 26px 0 12px; }
+.claims, .stories { list-style: none; margin: 24px 0 0; padding: 0; display: grid; gap: 26px 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
+.claims li { padding-top: 14px; border-top: 2px solid var(--myrtle); }
+.claims p { margin: 0; }
+.extensions { margin: 0; display: grid; gap: 14px 28px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
+.extensions dt { font-weight: 600; }
+.extensions dd { margin: 2px 0 0; color: var(--dim); }
+
+/* The wave chart, with its text beside it. */
+.split { display: grid; gap: 28px 56px; align-items: center; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); }
+.split sup { font-size: 0.6em; line-height: 0; }
+.wave { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin: 44px 0 0; }
+.wave ul { position: relative; height: 260px; margin: 0; padding: 0; list-style: none; background: var(--panel); border: solid var(--dim); border-width: 0 0 2px 2px; font-size: 0.875rem; }
+.wave li { position: absolute; display: flex; align-items: center; gap: 8px; }
+.wave li::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--dim); }
+/* The dot is the position, so the two furthest to the right have it after their name. */
+.wave .w-umber, .wave .w-last { flex-direction: row-reverse; }
+.wave .w-umber { right: 0; bottom: calc(100% + 10px); font-size: 1rem; }
+.wave .w-umber::before { width: 18px; height: 18px; background: var(--link); }
+.wave .w-last { right: 12%; bottom: 78%; }
+.wave .w-sheet { left: 22%; bottom: 54%; }
+.wave .w-shell { left: 11%; bottom: 30%; }
+.wave .w-human { left: 4%; bottom: 7%; }
+.wave p { margin: 0; color: var(--dim); font-size: 0.875rem; text-align: center; }
+.wave .axis-y { writing-mode: vertical-rl; transform: rotate(180deg); }
+.wave .axis-x { grid-column: 2; }
+
+/* Customer stories. */
+.stories figure { margin: 0; }
+.stories figcaption { color: var(--dim); }
+.quote { margin: 0 0 10px; padding-left: 20px; border-left: 4px solid var(--myrtle); }
+.quote p { margin: 0; font-size: 1.25rem; line-height: 1.4; }
+.metric { margin: 12px 0 0; }
+.metric b { display: block; font-size: 1.75rem; line-height: 1.2; color: var(--link); }
+
+/* The sales chat in the last banner. It is a panel, and its paragraphs are spaced as a panel's: the
+   banner's rule for its own paragraphs would reach them too. */
+.landing .sales { max-width: 440px; margin-top: 24px; color: var(--text); }
+.landing .sales p { margin: 0 0 10px; font-size: 1rem; }
+
+/* Questions. */
+#questions h2 { margin-bottom: 14px; }
+#questions details { margin-bottom: 8px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+#questions summary { padding: 12px 18px; font-weight: 600; }
+#questions details p { margin: 0; padding: 0 18px 14px; max-width: 75ch; }
+
+/* The foot has two paragraphs here. */
+.foot p + p { margin-top: 8px; }
+
+/* Narrow screens. */
+@media (max-width: 760px) {
+  .landing .menu { order: 1; flex-basis: 100%; }
+  .band { padding: 36px 16px; }
+  .landing th, .landing td { padding-inline: 7px; }
+  .landing .hero { padding-inline: 16px; }
+}
