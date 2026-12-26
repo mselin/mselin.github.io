@@ -17,7 +17,6 @@ import html
 import re
 import sys
 import zipfile
-from email.utils import format_datetime
 
 import modpage
 
@@ -29,12 +28,18 @@ PAGES = {  # a mod's page, by where Gale got the mod from: its author and its na
     "Hexium": "https://valheim.hexium.gg/mods/{}/{}",
 }
 PARTS = ("status", "count", "table")  # the parts of the page that are written here
+COLUMNS = dict.fromkeys(("Mod", "Author", "Version", "Source", "State"), "")  # a heading, and its column's class
 
 
-def markers(part):
-    """The two comments in valheim/index.html that a part is written between."""
-    return modpage.markers(GAME, part)
+def main(argv):
+    return modpage.main(GAME, argv, rows_from, parts, f"the profile beside it, {PROFILE}")
 
+
+def rows_from(directory=DIR):
+    return rows(export(directory / PROFILE))
+
+
+# The list: the profile is a zip archive, and the mods are in one text file inside it.
 
 def export(archive):
     """The text of export.r2x, the list of mods in a profile exported from Gale."""
@@ -43,37 +48,6 @@ def export(archive):
             return profile_zip.read("export.r2x").decode("utf-8")
     except (OSError, KeyError, UnicodeDecodeError, zipfile.BadZipFile):
         raise ValueError(f"{PROFILE} is not a profile exported from Gale: a zip archive with an export.r2x in it") from None
-
-
-def profile(text):
-    """What export.r2x says: what the profile is (its name, its game), and its mods, each a dict of the mod's
-    name, version (major, minor and patch), source and enabled, as they are written.
-
-    A line that is not indented is about the profile. The mods are what is under "mods:": each starts at
-    "- name:", and the lines after that are about that mod."""
-    clean = lambda value: value.strip().strip("\"'")
-    about, mods, mod, under = {}, [], None, None
-    for n, line in enumerate(text.splitlines(), 1):
-        entry = line.strip()
-        if not entry or entry.startswith("#"):
-            continue
-        if not line.startswith((" ", "-")):
-            under, colon, value = entry.partition(":")
-            if not colon:
-                raise ValueError(f"export.r2x, line {n}: expected a name and a colon: {entry}")
-            about[under], mod = clean(value), None
-            continue
-        if under != "mods":
-            continue  # a list of something else, such as the updates to leave alone
-        new = entry.startswith("- ")
-        key, colon, value = entry[2 * new:].partition(":")
-        if not colon or (new and key != "name") or (mod is None and not new):
-            raise ValueError(f'export.r2x, line {n}: expected a mod, which starts with "- name:", or a line about one: {entry}')
-        if new:
-            mod = {}
-            mods.append(mod)
-        mod[key.strip()] = clean(value)
-    return about, mods
 
 
 def rows(text):
@@ -107,9 +81,42 @@ def rows(text):
     return sorted(found.values(), key=lambda r: (shown(r[1]).casefold(), r[0].casefold()))
 
 
-def shown(name):
-    """A mod's name as Gale shows it."""
-    return name.replace("_", " ")
+def profile(text):
+    """What export.r2x says: what the profile is (its name, its game), and its mods, each a dict of the mod's
+    name, version (major, minor and patch), source and enabled, as they are written.
+
+    A line that is not indented is about the profile. The mods are what is under "mods:": each starts at
+    "- name:", and the lines after that are about that mod."""
+    clean = lambda value: value.strip().strip("\"'")
+    about, mods, mod, under = {}, [], None, None
+    for n, line in enumerate(text.splitlines(), 1):
+        entry = line.strip()
+        if not entry or entry.startswith("#"):
+            continue
+        if not line.startswith((" ", "-")):
+            under, colon, value = entry.partition(":")
+            if not colon:
+                raise ValueError(f"export.r2x, line {n}: expected a name and a colon: {entry}")
+            about[under], mod = clean(value), None
+            continue
+        if under != "mods":
+            continue  # a list of something else, such as the updates to leave alone
+        new = entry.startswith("- ")
+        key, colon, value = entry[2 * new:].partition(":")
+        if not colon or (new and key != "name") or (mod is None and not new):
+            raise ValueError(f'export.r2x, line {n}: expected a mod, which starts with "- name:", or a line about one: {entry}')
+        if new:
+            mod = {}
+            mods.append(mod)
+        mod[key.strip()] = clean(value)
+    return about, mods
+
+
+# The page: a table row for each mod. What stands around the rows is the same on every mod page.
+
+def parts(rows, when):
+    """What goes between each part's markers, for these rows and the time the profile was exported."""
+    return modpage.parts(rows, when, "Valheim mods", COLUMNS, row, say_zero_off=False)
 
 
 def row(author, name, version, source, enabled):
@@ -124,49 +131,13 @@ def row(author, name, version, source, enabled):
         f'<td role="cell" class="state">{badge}</td></tr>')
 
 
-def parts(rows, when):
-    """What goes between each part's markers, for these rows and the time the profile was exported."""
-    on = sum(1 for r in rows if r[4])
-    off = len(rows) - on
-    text = format_datetime(when)
-    head = "".join(f'<th scope="col" role="columnheader">{h}</th>' for h in ("Mod", "Author", "Version", "Source", "State"))
-    return {
-        "status": (
-            f'    <span><i class="dot" aria-hidden="true"></i>{on} enabled</span>\n'
-            + (f'    <span><i class="dot wip" aria-hidden="true"></i>{off} not enabled</span>\n' if off else "") +
-            f'    <span>as of <time datetime="{when.isoformat()}">{text}</time></span>\n'
-            "    "),
-        "count": f'  <p class="sub">{len(rows)} mods, {on} enabled</p>\n  ',
-        "table": (
-            '  <table class="mods" role="table">\n'
-            f'    <caption class="sr-only">Valheim mods as of {text}</caption>\n'
-            '    <thead role="rowgroup">\n'
-            f'      <tr role="row">{head}</tr>\n'
-            "    </thead>\n"
-            '    <tbody role="rowgroup">\n'
-            + "".join(row(*r) + "\n" for r in rows) +
-            "    </tbody>\n"
-            "  </table>\n"
-            "  "),
-    }
+def shown(name):
+    """A mod's name as Gale shows it."""
+    return name.replace("_", " ")
 
 
-def write(page, rows, when):
-    """The page with each part replaced by one written from `rows`."""
-    return modpage.write(page, GAME, parts(rows, when))
-
-
-def taken(page):
-    """When the page says its profile was exported."""
-    return modpage.taken(page, GAME)
-
-
-def rows_from(directory=DIR):
-    return rows(export(directory / PROFILE))
-
-
-def main(argv):
-    return modpage.main(GAME, argv, rows_from, parts, f"the profile beside it, {PROFILE}")
+# The same three as in modpage.py, for this game: markers(part), taken(page) and write(page, rows, when).
+markers, taken, write = modpage.for_game(GAME, parts)
 
 
 if __name__ == "__main__":
