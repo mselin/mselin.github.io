@@ -14,6 +14,8 @@ Checks every file tracked by git:
     of its files, and the text of each.
 
 Uses only the Python standard library. Exits non-zero if anything fails.
+
+Read `main` first, then `check_file`, which says what one file is checked for. The checks follow in that order.
 """
 
 import json
@@ -38,6 +40,37 @@ MD_LINK = re.compile(r"!?\[[^\]]*\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")
 MD_HTML_REF = re.compile(r"\b(?:src|href|srcset)\s*=\s*\"([^\"]+)\"")
 EXTERNAL = ("http:", "https:", "mailto:", "tel:", "data:", "javascript:", "//")
 
+
+def main():
+    terms = [t.strip().lower() for t in os.environ.get("PRIVATE_TERMS", "").splitlines() if t.strip()]
+    term_patterns = [re.compile(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", re.I) for t in terms]
+    for rel in FILES:
+        if (ROOT / rel).is_file():
+            check_file(rel, term_patterns)
+    if errors:
+        print(f"{len(errors)} problem(s) found:")
+        print("\n".join(errors))
+        return 1
+    note = f", {len(terms)} private term(s)" if terms else ", PRIVATE_TERMS not set"
+    print(f"OK: {len(FILES)} tracked files checked{note}.")
+    return 0
+
+
+def check_file(rel, term_patterns):
+    """Every check on one file. A file that is not text gets the first, and is looked into if it is an archive."""
+    suffix = Path(rel).suffix.lower()
+    text = read_text(rel)
+    check_parses(rel, suffix, text)
+    if text is None:
+        for where, inner in archived(rel):
+            check_private(where, inner, term_patterns)
+        return
+    check_refs(rel, suffix, text)
+    if not rel.endswith("package-lock.json"):
+        check_private(rel, text, term_patterns)
+
+
+# Every check reports through `fail`, and `main` prints what was reported.
 errors = []
 
 
@@ -45,43 +78,56 @@ def fail(path, line, message):
     errors.append(f"{path}:{line}: {message}" if line else f"{path}: {message}")
 
 
-def as_text(data):
-    if b"\0" in data[:8192]:
-        return None
-    try:
-        return data.decode("utf-8")
-    except UnicodeDecodeError:
-        return None
+# A file that has to parse.
+
+def check_parses(rel, suffix, text):
+    if suffix == ".json":
+        try:
+            json.loads(text or "")
+        except ValueError as err:
+            fail(rel, None, f"invalid JSON: {err}")
+    elif suffix == ".svg":
+        try:
+            ET.fromstring(text or "")
+        except ET.ParseError as err:
+            fail(rel, None, f"SVG is not well-formed XML: {err}")
 
 
-def read_text(rel):
-    return as_text((ROOT / rel).read_bytes())
+# Links and file references. A page's are in its attributes; a Markdown file's are its links and the HTML in it.
+
+def check_refs(rel, suffix, text):
+    if suffix in (".html", ".htm"):
+        collector = RefCollector()
+        collector.feed(text)
+        for line, ref in collector.refs:
+            check_local_ref(rel, line, ref, collector.ids)
+    elif suffix == ".md":
+        for n, line_text in enumerate(text.splitlines(), 1):
+            for match in MD_LINK.finditer(line_text):
+                check_local_ref(rel, n, match.group(1))
+            for match in MD_HTML_REF.finditer(line_text):
+                check_local_ref(rel, n, match.group(1).split(" ")[0])
 
 
-def archived(rel):
-    """What is inside a zip archive, as (where, text): the names of its files, one to a line, then each file
-    of text in it."""
-    if not zipfile.is_zipfile(ROOT / rel):
-        return
-    with zipfile.ZipFile(ROOT / rel) as archive:
-        yield f"{rel}, the names of its files", "\n".join(archive.namelist())
-        for name in archive.namelist():
-            text = as_text(archive.read(name))
-            if text is not None:
-                yield f"{rel}, {name}", text
+class RefCollector(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.refs, self.ids = [], set()
 
+    def handle_starttag(self, tag, attrs):
+        line = self.getpos()[0]
+        for name, value in attrs:
+            if value is None:
+                continue
+            if name == "id":
+                self.ids.add(value)
+            elif name in ("href", "src"):
+                self.refs.append((line, value))
+            elif name == "srcset":
+                for candidate in value.split(","):
+                    self.refs.append((line, candidate.strip().split(" ")[0]))
 
-def check_private(where, text, term_patterns):
-    for n, line_text in enumerate(text.splitlines(), 1):
-        if PRIVATE_IP.search(line_text):
-            fail(where, n, "private network address")
-        if any(p.search(line_text) for p in term_patterns):
-            fail(where, n, "matches an entry in PRIVATE_TERMS")
-
-
-def is_dir(rel):
-    prefix = "" if rel == "." else rel + "/"
-    return any(f.startswith(prefix) for f in TRACKED)
+    handle_startendtag = handle_starttag
 
 
 def check_local_ref(src, line, ref, ids=None):
@@ -114,76 +160,47 @@ def check_local_ref(src, line, ref, ids=None):
     fail(src, line, f"reference to a file that is not in the repository: {ref}")
 
 
-class RefCollector(HTMLParser):
-    def __init__(self):
-        super().__init__(convert_charrefs=True)
-        self.refs, self.ids = [], set()
-
-    def handle_starttag(self, tag, attrs):
-        line = self.getpos()[0]
-        for name, value in attrs:
-            if value is None:
-                continue
-            if name == "id":
-                self.ids.add(value)
-            elif name in ("href", "src"):
-                self.refs.append((line, value))
-            elif name == "srcset":
-                for candidate in value.split(","):
-                    self.refs.append((line, candidate.strip().split(" ")[0]))
-
-    handle_startendtag = handle_starttag
+def is_dir(rel):
+    prefix = "" if rel == "." else rel + "/"
+    return any(f.startswith(prefix) for f in TRACKED)
 
 
-def main():
-    terms = [t.strip().lower() for t in os.environ.get("PRIVATE_TERMS", "").splitlines() if t.strip()]
-    term_patterns = [re.compile(r"(?<![\w-])" + re.escape(t) + r"(?![\w-])", re.I) for t in terms]
+# What must stay off public pages, in a file's text and inside an archive.
 
-    for rel in FILES:
-        if not (ROOT / rel).is_file():
-            continue
-        suffix = Path(rel).suffix.lower()
-        text = read_text(rel)
+def check_private(where, text, term_patterns):
+    for n, line_text in enumerate(text.splitlines(), 1):
+        if PRIVATE_IP.search(line_text):
+            fail(where, n, "private network address")
+        if any(p.search(line_text) for p in term_patterns):
+            fail(where, n, "matches an entry in PRIVATE_TERMS")
 
-        if suffix == ".json":
-            try:
-                json.loads(text or "")
-            except ValueError as err:
-                fail(rel, None, f"invalid JSON: {err}")
-        elif suffix == ".svg":
-            try:
-                ET.fromstring(text or "")
-            except ET.ParseError as err:
-                fail(rel, None, f"SVG is not well-formed XML: {err}")
 
-        if text is None:
-            for where, inner in archived(rel):
-                check_private(where, inner, term_patterns)
-            continue
+def archived(rel):
+    """What is inside a zip archive, as (where, text): the names of its files, one to a line, then each file
+    of text in it."""
+    if not zipfile.is_zipfile(ROOT / rel):
+        return
+    with zipfile.ZipFile(ROOT / rel) as archive:
+        yield f"{rel}, the names of its files", "\n".join(archive.namelist())
+        for name in archive.namelist():
+            text = as_text(archive.read(name))
+            if text is not None:
+                yield f"{rel}, {name}", text
 
-        if suffix in (".html", ".htm"):
-            collector = RefCollector()
-            collector.feed(text)
-            for line, ref in collector.refs:
-                check_local_ref(rel, line, ref, collector.ids)
-        elif suffix == ".md":
-            for n, line_text in enumerate(text.splitlines(), 1):
-                for match in MD_LINK.finditer(line_text):
-                    check_local_ref(rel, n, match.group(1))
-                for match in MD_HTML_REF.finditer(line_text):
-                    check_local_ref(rel, n, match.group(1).split(" ")[0])
 
-        if rel.endswith("package-lock.json"):
-            continue
-        check_private(rel, text, term_patterns)
+# Reading. A file that is not text reads as None.
 
-    if errors:
-        print(f"{len(errors)} problem(s) found:")
-        print("\n".join(errors))
-        return 1
-    note = f", {len(terms)} private term(s)" if terms else ", PRIVATE_TERMS not set"
-    print(f"OK: {len(FILES)} tracked files checked{note}.")
-    return 0
+def read_text(rel):
+    return as_text((ROOT / rel).read_bytes())
+
+
+def as_text(data):
+    if b"\0" in data[:8192]:
+        return None
+    try:
+        return data.decode("utf-8")
+    except UnicodeDecodeError:
+        return None
 
 
 if __name__ == "__main__":
