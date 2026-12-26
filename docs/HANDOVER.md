@@ -19,7 +19,7 @@ aren't immediately taken into use unless it is for security reasons."
 
 ## Plan
 
-Every step is merged but 4d, which is in a pull request for the owner.
+Every step is merged: the task is done.
 
 1. The runner for page tests and the literate conventions (pull request 64); the spec and the browser
    tests in `tests/acceptance/pages/` (65).
@@ -31,8 +31,7 @@ Every step is merged but 4d, which is in a pull request for the owner.
    b. The stylesheets: a page loads what its own parts need and no other page's (77, 79).
    c. The mod pages written in full by their scripts, from one frame (78).
    d. The gates' settings: the duplication gate leaves out the two pages that a script writes in full,
-      and reads `home.css`. **Owner merges.** Status: branch `gate-generated-pages`, in a pull request.
-      Check: the pages' duplication report has no clone, and `tools/test-kit` passes.
+      and reads `home.css` (81).
    e. The icons of Umber DevSlops as files that both pages use (80).
 5. The Python scripts in literate order (74, 75).
 6. The same for the three scripts of mselin/mselin, with its gates' runner brought level (its pull
@@ -54,7 +53,7 @@ Every step is merged but 4d, which is in a pull request for the owner.
 - Splitting a stylesheet changes which of two equally specific rules comes last. It did once, for the
   paragraphs of a panel inside a banner; only a comparison of computed styles shows it.
 - `GATE_DUP_SRC` in `.gates/gates.conf` names the root's files one by one, and jscpd stops at a path
-  that is not there: a file is added first and named after. With 4d, `tools/test-kit` fails for a page,
+  that is not there: a file is added first and named after. `tools/test-kit` fails for a page,
   stylesheet or script at the root that is not named.
 - A mod page is its script's output: `--check` fails for any other text in it. The list of pages the
   duplication gate leaves out is tied to that by a test in `test_modpage.py`.
@@ -64,10 +63,8 @@ Every step is merged but 4d, which is in a pull request for the owner.
 
 ## Changes
 
-- Merged: everything in the plan but 4d.
-- 4d, branch `gate-generated-pages`: `"ignore"` in `.gates/jscpd-pages.json` names the two mod pages;
-  `GATE_DUP_SRC` names `home.css`; two cases and a check of the root's files in `tools/test-kit`; a
-  test in `test_modpage.py`; a sentence in the README.
+Everything in the plan is merged. In `.gates/jscpd-pages.json`, `"ignore"` names the two mod pages, and
+`GATE_DUP_SRC` names `home.css`.
 
 ## Verification
 
@@ -80,9 +77,10 @@ Every step is merged but 4d, which is in a pull request for the owner.
   464 more with pointer and keyboard; for the icons, sixteen full-page pictures pixel by pixel. Each
   recording was shown to notice a deliberate change. The recorders are not in the repository.
 - The mod pages come out of their scripts the same byte for byte as they were written by hand.
-- 4d: the pages' duplication report has no clone (it had four); `tools/test-kit` passes, 394 cases, and
-  fails with `home.css` taken out of the settings; `make check-fast`, `make check-shell`, `make
-  gates-all` pass.
+- The pages' duplication report has no clone (it had four). `tools/test-kit` passes, 394 cases, and
+  fails with `home.css` taken out of the settings.
+- After the last merge `main` is green and deployed, and the published pages load their own
+  stylesheets, icons and scripts with no error.
 - Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
   Dependabot keeps to the cool-down. The style recorder wobbled once in a dozen runs, in one link.
 
@@ -99,15 +97,13 @@ Every step is merged but 4d, which is in a pull request for the owner.
 
 ## Next
 
-When the owner has merged 4d, the task is done: check that `main` is green and that the site deployed.
-
-Candidates after that, none started:
+Nothing is left of this task. Candidates for a next one, none started:
 
 - In the demo, the reduced-motion rule names `*` but not `*::before`, so the knob of a switch in
   Settings still slides for a visitor who asked for less motion. The home page's rule names both.
 - No unit test holds the Darktide page's "0 not enabled" line.
-- `tools/test-kit` in mselin/mselin is this repository's without the cases added in 4d. They would be
-  skipped there: it has no pages.
+- `tools/test-kit` in mselin/mselin is this repository's without the cases added in step 4d. They
+  would be skipped there: it has no pages.
 - The kit package in `docs/agentic-coding.zip` is older than the scan, the cool-down and the settings
   for imports and generated pages.
 
