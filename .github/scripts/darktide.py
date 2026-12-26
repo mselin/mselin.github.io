@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The Darktide mods page, darktide/index.html, from the files beside it.
+"""The Darktide mods page, darktide/index.html: all of it, with its mod list from the files beside it.
 
   darktide/nexmod_list.txt     what `nexmod list darktide` printed: each mod's ID on Nexus Mods, its name, the
                                version and the date it was last updated
@@ -10,11 +10,12 @@
                                not in nexmod's list. "always_enabled": mods that are enabled without a line in
                                the load order
 
-  darktide.py --date "Tue, 08 Dec 2026 15:22:15 +0200"   write the page's mod list, dated with when the two
+  darktide.py --date "Tue, 08 Dec 2026 15:22:15 +0200"   write the page, its list dated with when the two
                                                          files were taken (the format `date -R` prints)
-  darktide.py --check                                    fail if the page does not match the files (CI)
+  darktide.py --check                                    fail if the page is not what this writes (CI)
 
-Standard library only. What it shares with the other mod page's script is in modpage.py.
+Standard library only. What it shares with the other mod page's script is in modpage.py: the page around the
+list is the same for both games, but for what ABOUT says here.
 """
 
 import html
@@ -27,14 +28,25 @@ from modpage import moment
 
 GAME = "darktide"
 DIR = modpage.ROOT / GAME
-NEXUS = "https://www.nexusmods.com/warhammer40kdarktide/mods/{}"
-PARTS = ("status", "count", "table")  # the parts of the page that are written here
+SITE = "https://www.nexusmods.com/warhammer40kdarktide"
+NEXUS = SITE + "/mods/{}"
+NEXMOD = "https://pypi.org/project/nexmod/"
+ABOUT = {  # what the page says about this game, around the list: see modpage.frame
+    "name": "Darktide",
+    "full": "Warhammer 40,000: Darktide",
+    "links": (("nexus mods", "Darktide on Nexus Mods", SITE), ("nexmod", "nexmod on PyPI", NEXMOD)),
+    "note": (
+        '<code>nexmod list darktide &gt;</code> <a href="nexmod_list.txt" download>nexmod_list.txt</a>.',
+        '<code>cat</code> <a href="mod_load_order.txt" download>mod_load_order.txt</a>.',
+        f'PyPI <a href="{NEXMOD}">nexmod</a>.'),
+}
+PARTS = modpage.PARTS  # the parts of the page that hold the list
 COLUMNS = {"Mod ID": "id", "Mod": "", "Version": "", "Updated": "", "State": ""}  # a heading, and its column's class
 NONE = '<span aria-hidden="true">–</span><span class="sr-only">not recorded</span>'
 
 
 def main(argv):
-    return modpage.main(GAME, argv, rows_from, parts, "the files beside it")
+    return modpage.main(GAME, argv, rows_from, whole, "the files beside it")
 
 
 def rows_from(directory=DIR):
@@ -121,7 +133,7 @@ def key(name):
 
 def parts(rows, when):
     """What goes between each part's markers, for these rows and the time the list was taken."""
-    return modpage.parts(rows, when, "Darktide mods", COLUMNS, row)
+    return modpage.parts(rows, when, f'{ABOUT["name"]} mods', COLUMNS, row)
 
 
 def row(i, name, version, updated, enabled):
@@ -136,8 +148,8 @@ def row(i, name, version, updated, enabled):
         f'<td role="cell" class="state">{badge}</td></tr>')
 
 
-# The same three as in modpage.py, for this game: markers(part), taken(page) and write(page, rows, when).
-markers, taken, write = modpage.for_game(GAME, parts)
+# For this game, as modpage.for_game says: markers(part), taken(page), write(page, rows, when), whole(rows, when).
+markers, taken, write, whole = modpage.for_game(GAME, parts, ABOUT)
 
 
 if __name__ == "__main__":

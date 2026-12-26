@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""The Valheim mods page, valheim/index.html, from the profile beside it.
+"""The Valheim mods page, valheim/index.html: all of it, with its mod list from the profile beside it.
 
   valheim/Default.r2z   a profile exported from Gale, the mod manager. It is a zip archive: its export.r2x
                         lists the profile's mods, each with its version, where Gale got it from and whether
                         it is enabled. The rest of the archive is the mods' settings
 
-  valheim.py --date "Tue, 08 Dec 2026 16:53:10 +0200"   write the page's mod list, dated with when the profile
+  valheim.py --date "Tue, 08 Dec 2026 16:53:10 +0200"   write the page, its list dated with when the profile
                                                         was exported (the format `date -R` prints)
-  valheim.py --check                                    fail if the page does not match the profile (CI)
+  valheim.py --check                                    fail if the page is not what this writes (CI)
 
 Standard library only, which has no YAML, so `profile` below reads export.r2x in the one shape Gale writes it.
-What this script shares with the other mod page's script is in modpage.py.
+What this script shares with the other mod page's script is in modpage.py: the page around the list is the
+same for both games, but for what ABOUT says here.
 """
 
 import html
@@ -27,12 +28,24 @@ PAGES = {  # a mod's page, by where Gale got the mod from: its author and its na
     "Thunderstore": "https://thunderstore.io/c/valheim/p/{}/{}/",
     "Hexium": "https://valheim.hexium.gg/mods/{}/{}",
 }
-PARTS = ("status", "count", "table")  # the parts of the page that are written here
+GALE = "https://github.com/Kesomannen/gale"
+ABOUT = {  # what the page says about this game, around the list: see modpage.frame
+    "name": "Valheim",
+    "full": "Valheim",
+    "links": (
+        ("thunderstore", "Valheim on Thunderstore", "https://thunderstore.io/c/valheim/"),
+        ("hexium", "Valheim on Hexium", "https://valheim.hexium.gg/"),
+        ("gale", "Gale on GitHub", GALE)),
+    "note": (
+        f'Gale profile export <a href="{PROFILE}" download>{PROFILE}</a>.',
+        f'GitHub <a href="{GALE}">Gale</a>.'),
+}
+PARTS = modpage.PARTS  # the parts of the page that hold the list
 COLUMNS = dict.fromkeys(("Mod", "Author", "Version", "Source", "State"), "")  # a heading, and its column's class
 
 
 def main(argv):
-    return modpage.main(GAME, argv, rows_from, parts, f"the profile beside it, {PROFILE}")
+    return modpage.main(GAME, argv, rows_from, whole, f"the profile beside it, {PROFILE}")
 
 
 def rows_from(directory=DIR):
@@ -116,7 +129,7 @@ def profile(text):
 
 def parts(rows, when):
     """What goes between each part's markers, for these rows and the time the profile was exported."""
-    return modpage.parts(rows, when, "Valheim mods", COLUMNS, row, say_zero_off=False)
+    return modpage.parts(rows, when, f'{ABOUT["name"]} mods', COLUMNS, row, say_zero_off=False)
 
 
 def row(author, name, version, source, enabled):
@@ -136,8 +149,8 @@ def shown(name):
     return name.replace("_", " ")
 
 
-# The same three as in modpage.py, for this game: markers(part), taken(page) and write(page, rows, when).
-markers, taken, write = modpage.for_game(GAME, parts)
+# For this game, as modpage.for_game says: markers(part), taken(page), write(page, rows, when), whole(rows, when).
+markers, taken, write, whole = modpage.for_game(GAME, parts, ABOUT)
 
 
 if __name__ == "__main__":

@@ -15,7 +15,7 @@ branch. There is no build step: what is in the repository is what gets published
 | `umber-devslops/` | A site of its own: Umber DevSlops, a parody of Azure DevOps for teams whose code is written by AI and read by no one, in Myrtle Green and Umber Brown. The first page sells it, and `portal/` is a demo where everything can be clicked and nothing works correctly, on purpose. It has its own style, scripts and icon. Their scripts are sets of modules: `landing.js` for the first page and `portal/script.js` for the demo say in which order to read them. `style.css` holds the look both pages share, and each has a stylesheet for its own parts: `landing.css` and `portal/portal.css`. Nothing is sent anywhere or stored: whatever is done in the demo is gone when the page is reloaded. The homepage links to it under Parody | `/umber-devslops/`, `/umber-devslops/portal/` |
 | `devslops/` | A short address for that page: it only redirects there | `/devslops/` |
 | `mods.css` | The look of the mod lists on those two pages, on top of the homepage's `style.css` | |
-| `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the two mod lists | |
+| `.github/` | CI, Dependabot settings, the repository check script and the scripts that write the game cards and the two mod pages | |
 | [`AGENTS.md`](AGENTS.md), `CLAUDE.md` | The working agreements for coding agents. Codex reads the first; Claude Code reads it through the second | |
 | `.claude/`, `.codex/` | Settings for Claude Code and Codex: permission rules, hooks, the roles `test-author`, `implementer` and `reviewer`, and Codex's sandbox profiles | |
 | [`Makefile`](Makefile), [`tools/`](tools/) | The checks as `make` targets, the hooks that run them in an agent's session, the gates and the guards CI runs. See [Checks](#checks) | |
@@ -206,7 +206,7 @@ Source link only.
 
 ## The Darktide mods
 
-The mod list on the Darktide page is written by [`.github/scripts/darktide.py`](.github/scripts/darktide.py)
+The Darktide page is written by [`.github/scripts/darktide.py`](.github/scripts/darktide.py), its mod list
 from three files in `darktide/`:
 
 | File | What it is |
@@ -222,15 +222,17 @@ and run the script with the time they were taken, in the format `date -R` prints
 python3 .github/scripts/darktide.py --date "Tue, 08 Dec 2026 15:22:15 +0200"
 ```
 
-It writes the counts, the date and the table into `darktide/index.html`, between the comments that name the
-script; the rest of the page is written by hand. A folder is matched to a mod by name, so `true_level` is True
-Level and `mod_shrine` is ModShrine - Settings Backup and Restore. When the load order loads a folder that no
-mod's name matches, the script stops and names it, and the folder needs a line in `mods.json`. CI fails if the
-page and the files differ.
+It writes all of `darktide/index.html`: the counts, the date and the table between the comments that name the
+script, and the page around them, which is the same for both mod pages
+([`modpage.py`](.github/scripts/modpage.py)) but for what the script says about its game. So the page is not
+edited by hand: a change to it is made in the script. A folder is matched to a mod by name, so `true_level` is
+True Level and `mod_shrine` is ModShrine - Settings Backup and Restore. When the load order loads a folder that
+no mod's name matches, the script stops and names it, and the folder needs a line in `mods.json`. CI fails if
+the page is not what the script writes from the files.
 
 ## The Valheim mods
 
-The mod list on the Valheim page is written by [`.github/scripts/valheim.py`](.github/scripts/valheim.py)
+The Valheim page is written by [`.github/scripts/valheim.py`](.github/scripts/valheim.py), its mod list
 from [`valheim/Default.r2z`](valheim/Default.r2z), a profile exported from the mod manager
 [Gale](https://github.com/Kesomannen/gale). The profile is a zip archive: its `export.r2x` lists the mods, each
 with its version, where Gale got it from and whether it is enabled, and the rest of it is the mods' settings.
@@ -243,10 +245,9 @@ exported, in the format `date -R` prints:
 python3 .github/scripts/valheim.py --date "Tue, 08 Dec 2026 16:53:10 +0200"
 ```
 
-It writes the counts, the date and the table into `valheim/index.html`, as the Darktide script does for its
-page. A mod's name links to its page where Gale got the mod from, Thunderstore or Hexium; for a mod from
-anywhere else the script stops and asks where the pages of that source are. CI fails if the page and the
-profile differ.
+It writes all of `valheim/index.html`, as the Darktide script does for its page. A mod's name links to its
+page where Gale got the mod from, Thunderstore or Hexium; for a mod from anywhere else the script stops and
+asks where the pages of that source are. CI fails if the page is not what the script writes from the profile.
 
 An export can hold files named after the Valheim character that was played with the profile, such as
 `QuickStackStore_player_<number>.dat`. The published profile has none; to take them out of a new export:
