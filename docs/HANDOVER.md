@@ -44,11 +44,11 @@ One pull request per line. The owner merges the ones marked so: they change the 
    a. `umber-devslops/landing.js` and the home page's `script.js` in the same style as the portal's.
       Status: merged, pull request 76.
    b. The stylesheets: a page loads what its own parts need and no other page's; unused rules removed.
-      Status: Umber DevSlops merged, pull request 77. The home page's and the mod pages' wait for d: a
-      new stylesheet beside `style.css` has to be named in the gates' settings.
+      Status: Umber DevSlops merged, pull request 77. The home page's and the mod pages' on branch
+      `home-styles`, in a pull request.
    c. The mod pages written in full by their generator, so that their shared head and footer have one
       source. The pages stay the same byte for byte.
-      Status: branch `modpage-frame`, in a pull request.
+      Status: merged, pull request 78.
    d. The gates' settings: the duplication gate leaves out a page that a generator writes in full
       (`--check` already proves such a page holds nothing else), and reads `home.css`. **Owner merges.**
    e. The icons that the product page and the demo both hold, in one file that both use.
@@ -98,9 +98,12 @@ One pull request per line. The owner merges the ones marked so: they change the 
 - Steps 1 to 3, 4a, 5 and 6 are merged: what each changed is in the README and in its commit messages.
 - Step 4b, Umber DevSlops, merged: `style.css` keeps what both pages use, the rest is in `landing.css`
   and `portal/portal.css`, each loaded after it.
-- Step 4c, branch `modpage-frame`: `modpage.FRAME` is the page around the list, `frame()` puts a
-  game's texts into it (`ABOUT` in each script), and `whole(rows, when)` from `for_game` is the page in
-  full. `main` writes and checks that, and reads the page only for the time its list was taken.
+- Step 4c, merged: `modpage.FRAME` is the page around the list, `frame()` puts a game's texts into it
+  (`ABOUT` in each script), and `whole(rows, when)` from `for_game` is the page in full. `main` writes
+  and checks that, and reads the page only for the time its list was taken.
+- Step 4b, the rest, branch `home-styles`: `style.css` keeps what the home page and the mod pages
+  share; `home.css` is the home page's own, loaded after it; `.dot.wip` moved to `mods.css`; `.card h3
+  em`, which nothing used, is gone.
 
 ## Verification
 
@@ -116,10 +119,14 @@ and `::after`, each run of text: where it is and all 480 computed properties) wa
 264 states over seven setups, and in 464 more with the pointer on things and the focus moving. The
 recorders are not in the repository; the next stylesheet change needs them written again.
 
-Step 4c, on its branch: both pages come out the same byte for byte, by `--check` and by writing them
-again with their own times. A hand edit outside the list now fails `--check`. Ten new tests in
-`test_modpage.py`, the seventy others unchanged; fourteen deliberate breaks of the new code each fail
-one. `make check-fast` and `make gates-all` pass.
+Step 4c, merged: both pages come out the same byte for byte; a hand edit outside the list fails
+`--check`; ten new tests, and fourteen deliberate breaks of the new code each fail one.
+
+Step 4b, the rest, on its branch: drawn the same as `main` in the 264 and the 464 states. One run of
+four differed in one link of the demo at 500 pixels, a page this change does not touch: the recorder
+wobbles there, rarely. The page tests pass unchanged; `make check-fast`, `make gates-all`, `make
+check-html` pass. The duplication gate does not read `home.css` until 4d: read by hand with the gate's
+two settings, it has no clone.
 
 Not verified: any browser but Chromium. The weekly run, and who GitHub tells when it fails. That
 Dependabot keeps to the cool-down.
@@ -137,11 +144,11 @@ Dependabot keeps to the cool-down.
 
 ## Next
 
-Step 4d, a pull request of its own for the owner: in `.gates/jscpd-pages.json`, leave
+Step 4d, a pull request of its own for the owner, on a branch from `main` once `home-styles` is
+merged (jscpd stops at a path that is not there): in `.gates/jscpd-pages.json`, leave
 `darktide/index.html` and `valheim/index.html` out (their one source is `modpage.FRAME`, which the gate
-reads as Python), and in `.gates/gates.conf` name `home.css` in `GATE_DUP_SRC`; a case for each in
-`tools/test-kit`. When it is merged: the rest of 4b (`home.css` for what only the home page uses,
-`.dot.wip` to `mods.css`, `.card h3 em` out), then 4e.
+reads as Python, and `--check` proves they hold nothing else); in `.gates/gates.conf`, name `home.css`
+in `GATE_DUP_SRC`; a case for each in `tools/test-kit`; a sentence in the README. Then 4e.
 
 Found on the way, not fixed: in the demo, the reduced-motion rule names `*` but not `*::before`, so
 the knob of a switch in Settings still slides for a visitor who asked for less motion.

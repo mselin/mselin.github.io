@@ -1,4 +1,6 @@
-/* The mod pages, darktide/ and valheim/. The rest of their look comes from the homepage's style.css. */
+/* The mod pages, darktide/ and valheim/: what only they have. The colours, the menu, the heading and the
+   foot are in style.css, which the pages load first. */
+.dot.wip { background: var(--amber); animation: none; }  /* the status line's dot for what is not enabled */
 table.mods { width: 100%; border-collapse: collapse; font-size: 0.9375rem; }
 .mods th, .mods td { padding: 10px 12px; text-align: left; vertical-align: baseline; border-bottom: 1px solid var(--line); }
 .mods thead th { font: 400 0.8125rem var(--mono); text-transform: uppercase; letter-spacing: .08em; color: var(--dim); border-bottom-color: var(--edge); }
